@@ -18,7 +18,7 @@ namespace MusicBeePlugin
             {
                 var translationEntry = translationEntries.FirstOrDefault(entry => entry.timeLabel == originalEntry.timeLabel);
                 if (translationEntry != null)
-                    originalEntry.content += "/" + translationEntry.content;
+                    originalEntry.content += " / " + translationEntry.content;
             }
 
             originalEntries.Sort();

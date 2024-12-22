@@ -12,6 +12,8 @@ using Newtonsoft.Json;
 using System.Text.RegularExpressions;
 using F23.StringSimilarity;
 using F23.StringSimilarity.Interfaces;
+using ToolGood.Words;
+using Serilog;
 
 namespace MusicBeePlugin
 {
@@ -26,6 +28,9 @@ namespace MusicBeePlugin
 
         public OutputFormat format { get; set; } = OutputFormat.Both;
         public bool fuzzy { get; set; } = false;
+
+        public bool convertToTradChinese { get; set; } = false;
+        public bool convertToSCForSearching { get; set; } = false;
     }
 
     public partial class Plugin
@@ -36,6 +41,8 @@ namespace MusicBeePlugin
         private NeteaseConfig _config = new NeteaseConfig();
         private ComboBox _formatComboBox = null;
         private CheckBox _fuzzyCheckBox = null;
+        private CheckBox _convertToTradCheckBox = null;
+        private CheckBox _convertToSCForSearchingCheckBox = null;
 
         private MusicBeeApiInterface _mbApiInterface;
         private readonly PluginInfo _about = new PluginInfo();
@@ -45,11 +52,13 @@ namespace MusicBeePlugin
         {
             var versions = Assembly.GetExecutingAssembly().GetName().Version.ToString().Split('.');
 
+            
+    
             _mbApiInterface = new MusicBeeApiInterface();
             _mbApiInterface.Initialise(apiInterfacePtr);
             _about.PluginInfoVersion = PluginInfoVersion;
-            _about.Name = "Netease Lyrics";
-            _about.Description = "A plugin to retrieve lyrics from Netease Cloud Music.(从网易云音乐获取歌词的插件。)";
+            _about.Name = "Netease Lyrics (Jacky ver)";
+            _about.Description = " A plugin to retrieve lyrics from Netease Cloud Music.(从网易云音乐获取歌词的插件。)";
             _about.Author = "Charlie Jiang";
             _about.TargetApplication = "";   // current only applies to artwork, lyrics or instant messenger name that appears in the provider drop down selector or target Instant Messenger
             _about.Type = PluginType.LyricsRetrieval;
@@ -59,7 +68,16 @@ namespace MusicBeePlugin
             _about.MinInterfaceVersion = MinInterfaceVersion;
             _about.MinApiRevision = MinApiRevision;
             _about.ReceiveNotifications = ReceiveNotificationFlags.DownloadEvents;
-            _about.ConfigurationPanelHeight = 90;   // height in pixels that musicbee should reserve in a panel for config settings. When set, a handle to an empty panel will be passed to the Configure function
+            _about.ConfigurationPanelHeight = 150;   // height in pixels that musicbee should reserve in a panel for config settings. When set, a handle to an empty panel will be passed to the Configure function
+
+            Log.Logger = new LoggerConfiguration()
+                                .MinimumLevel.Debug()
+                                .WriteTo.File(path: Path.Combine(_mbApiInterface.Setting_GetPersistentStoragePath(), "netease-.log"),
+                                                rollingInterval: RollingInterval.Day)
+                                .Destructure.With<IncludePublicFieldsPolicy>()
+                                .CreateLogger();
+
+            Log.Information("Initializing Netease Plugin. StoragePath: {StoragePath}", _mbApiInterface.Setting_GetPersistentStoragePath());
 
             string noTranslatePath = Path.Combine(_mbApiInterface.Setting_GetPersistentStoragePath(), NoTranslateFilename);
             string configPath = Path.Combine(_mbApiInterface.Setting_GetPersistentStoragePath(), ConfigFilename);
@@ -111,6 +129,20 @@ namespace MusicBeePlugin
             _fuzzyCheckBox.Checked = _config.fuzzy;
             _fuzzyCheckBox.AutoSize = true;
             configPanel.Controls.Add(_fuzzyCheckBox);
+
+            _convertToTradCheckBox = new CheckBox();
+            _convertToTradCheckBox.Text = "Convert to Traditional Chinese";
+            _convertToTradCheckBox.Location = new Point(0, 80);
+            _convertToTradCheckBox.Checked = _config.convertToTradChinese;
+            _convertToTradCheckBox.AutoSize = true;
+            configPanel.Controls.Add(_convertToTradCheckBox);
+
+            _convertToSCForSearchingCheckBox = new CheckBox();
+            _convertToSCForSearchingCheckBox.Text = "Convert to Simplified Chinese for searching";
+            _convertToSCForSearchingCheckBox.Location = new Point(0, 110);
+            _convertToSCForSearchingCheckBox.Checked = _config.convertToSCForSearching;
+            _convertToTradCheckBox.AutoSize = true;
+            configPanel.Controls.Add(_convertToSCForSearchingCheckBox);
             return false;
         }
 
@@ -124,12 +156,15 @@ namespace MusicBeePlugin
             else
                 _config.format = (NeteaseConfig.OutputFormat)_formatComboBox.SelectedIndex;
             _config.fuzzy = _fuzzyCheckBox.Checked;
+            _config.convertToTradChinese = _convertToTradCheckBox.Checked;
+            _config.convertToSCForSearching = _convertToSCForSearchingCheckBox.Checked;
             SaveSettingsInternal();
         }
 
         private void SaveSettingsInternal()
         {
             string configPath = Path.Combine(_mbApiInterface.Setting_GetPersistentStoragePath(), ConfigFilename);
+            //MessageBox.Show($"Saving config as {configPath}");
             var json = JsonConvert.SerializeObject(_config);
             File.WriteAllText(configPath, json, Encoding.UTF8);
         }
@@ -138,6 +173,7 @@ namespace MusicBeePlugin
         // ReSharper disable once UnusedMember.Global
         public void Close(PluginCloseReason reason)
         {
+            Log.CloseAndFlush();
         }
 
         // uninstall this plugin - clean up any persisted files
@@ -155,6 +191,16 @@ namespace MusicBeePlugin
         public string RetrieveLyrics(string sourceFileUrl, string artist, string trackTitle, string album,
             bool synchronisedPreferred, string provider)
         {
+            Log.Debug("RetrieveLyrics - {sourceFileUrl} | {artist} | {trackTitle} | {album} | {synchronisedPreferred} | {provider}", 
+                sourceFileUrl, artist, trackTitle, album, synchronisedPreferred, provider);
+
+            if (_config.convertToSCForSearching)
+            {
+                artist = WordsHelper.ToSimplifiedChinese(artist);
+                trackTitle = WordsHelper.ToSimplifiedChinese(trackTitle);
+                album = WordsHelper.ToSimplifiedChinese(album);
+            }
+
             if (provider != ProviderName) return null;
 
             var id = 0L;
@@ -165,6 +211,13 @@ namespace MusicBeePlugin
             // 问题在于有些歌曲括号里的内容比歌名还长
             // 所以我们这里手动获取给他加回来
             var realTitle = _mbApiInterface.NowPlaying_GetFileTag(MetaDataType.TrackTitle);
+
+            if (_config.convertToSCForSearching)
+            {
+                realTitle = WordsHelper.ToSimplifiedChinese(realTitle);
+            }
+
+            Log.Debug("realTitle: {realTitle}", realTitle);
 
             id = TryParseNeteaseURL(specifiedId);
 
@@ -180,9 +233,21 @@ namespace MusicBeePlugin
             if (id == 0)
                 return null;
 
+            Log.Debug("Netease Id: {id}", id);
+
             var lyricResult = RequestLyric(id);
 
             if (lyricResult.lrc?.lyric == null) return null;
+
+            if (_config.convertToTradChinese)
+            {
+                lyricResult.lrc.lyric = WordsHelper.ToTraditionalChinese(lyricResult.lrc.lyric);
+                if (lyricResult.tlyric?.lyric != null)
+                {
+                    lyricResult.tlyric.lyric = WordsHelper.ToTraditionalChinese(lyricResult.tlyric.lyric);
+                }
+            }
+
             if (lyricResult.tlyric?.lyric == null || _config.format == NeteaseConfig.OutputFormat.Original)
                 return lyricResult.lrc.lyric; // No need to process translation
 
@@ -216,9 +281,17 @@ namespace MusicBeePlugin
 
         public static double Similarity(INormalizedStringSimilarity algorithm, SearchResultSong song, string trackTitle, string artist, string album)
         {
-            return algorithm.Similarity(song.artists[0].name, artist) * 0.1 +
-                   algorithm.Similarity(song.album.name, album) * 0.25 +
-                   algorithm.Similarity(song.name, trackTitle) * 0.65;
+            double result = 0;
+            foreach (var songartist in song.artists)
+            {
+                var r = (artist.Contains(songartist.name) ? 1 : algorithm.Similarity(songartist.name, artist)) * 0.4 +
+                           algorithm.Similarity(song.album.name, album) * 0.05 +
+                           algorithm.Similarity(song.name, trackTitle) * 0.55;
+                result = Math.Max(result, r);
+            }
+            Log.Debug("Similarity. Result={result}\n {@song}, title:{title}, artist:{artist}, album:{album}", result, song, trackTitle, artist, album);
+
+            return result;
         }
 
         public List<SearchResultSong> QueryBestMatch(string trackTitle, string artist, string album)
@@ -250,7 +323,7 @@ namespace MusicBeePlugin
                 var searchResult = JsonConvert.DeserializeObject<SearchResult>(
                     Encoding.UTF8.GetString(
                         client.DownloadData(
-                            $"http://music.163.com/api/search/get/?csrf_token=hlpretag=&hlposttag=&s={nameEncoded}&type=1&offset=0&total=true&limit=8")
+                            $"http://music.163.com/api/search/get/?csrf_token=hlpretag=&hlposttag=&s={nameEncoded}&type=1&offset=0&total=true&limit=22")
                     )
                 );
                 //var searchResult = JsonConvert.DeserializeObject<SearchResult>(Encoding.UTF8.GetString(client.UploadValues("http://music.163.com/api/search/pc", searchPost)));
@@ -266,6 +339,7 @@ namespace MusicBeePlugin
                 client.Headers.Add(HttpRequestHeader.Referer, "http://music.163.com/");
                 client.Headers.Add(HttpRequestHeader.Cookie, "appver=1.5.0.75771;");
                 var lyricResult = JsonConvert.DeserializeObject<LyricResult>(Encoding.UTF8.GetString(client.DownloadData("http://music.163.com/api/song/lyric?os=pc&id=" + id + "&lv=-1&kv=-1&tv=-1")));
+                Log.Debug("RequestLyric:{id}. Result: {@lyricResult}", id, lyricResult);
                 return lyricResult.code != 200 ? null : lyricResult;
             }
         }
