@@ -16,9 +16,12 @@ namespace MusicBeePlugin
             var translationEntries = ExpandEntries(Parse(translationLrc));
             foreach (var originalEntry in originalEntries)
             {
-                var translationEntry = translationEntries.FirstOrDefault(entry => entry.timeLabel == originalEntry.timeLabel);
-                if (translationEntry != null)
-                    originalEntry.content += " / " + translationEntry.content;
+                if (!string.IsNullOrEmpty(originalEntry.content))
+                {
+                    var translationEntry = translationEntries.FirstOrDefault(entry => entry.timeLabel == originalEntry.timeLabel);
+                    if (translationEntry != null)
+                        originalEntry.content += " / " + translationEntry.content;
+                }
             }
 
             originalEntries.Sort();

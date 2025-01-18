@@ -84,6 +84,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Api\Music\BaseNativeApi.cs" />
+    <Compile Include="Api\Music\QQMusicNativeApi.cs" />
     <Compile Include="DataStucture.cs" />
     <Compile Include="F23.StringSimilarity\Cosine.cs" />
     <Compile Include="F23.StringSimilarity\Damerau.cs" />
@@ -110,9 +112,11 @@
     <Compile Include="F23.StringSimilarity\WeightedLevenshtein.cs" />
     <Compile Include="IncludePublicFieldsPolicy.cs" />
     <Compile Include="LyricProcessor.cs" />
+    <Compile Include="Models\QQMusicBean.cs" />
     <Compile Include="MusicBeeInterface.cs" />
     <Compile Include="NeteaseLyrics.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Utils\JsonUtils.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

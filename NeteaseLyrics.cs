@@ -14,6 +14,7 @@ using F23.StringSimilarity;
 using F23.StringSimilarity.Interfaces;
 using ToolGood.Words;
 using Serilog;
+using MusicLyricApp.Api.Music;
 
 namespace MusicBeePlugin
 {
@@ -188,11 +189,20 @@ namespace MusicBeePlugin
         }
 
         // ReSharper disable once UnusedMember.Global
+        /// <summary>
+        /// Plugin entry method. Triggered by MusicBee for getting lyrics
+        /// </summary>
+        /// <param name="sourceFileUrl"></param>
+        /// <param name="artist"></param>
+        /// <param name="trackTitle"></param>
+        /// <param name="album"></param>
+        /// <param name="synchronisedPreferred"></param>
+        /// <param name="provider"></param>
+        /// <returns></returns>
         public string RetrieveLyrics(string sourceFileUrl, string artist, string trackTitle, string album,
             bool synchronisedPreferred, string provider)
         {
-            Log.Debug("RetrieveLyrics - {sourceFileUrl} | {artist} | {trackTitle} | {album} | {synchronisedPreferred} | {provider}", 
-                sourceFileUrl, artist, trackTitle, album, synchronisedPreferred, provider);
+            
 
             if (_config.convertToSCForSearching)
             {
@@ -200,6 +210,9 @@ namespace MusicBeePlugin
                 trackTitle = WordsHelper.ToSimplifiedChinese(trackTitle);
                 album = WordsHelper.ToSimplifiedChinese(album);
             }
+
+            Log.Debug("RetrieveLyrics - {sourceFileUrl} | {artist} | {trackTitle} | {album} | {synchronisedPreferred} | {provider}",
+                sourceFileUrl, artist, trackTitle, album, synchronisedPreferred, provider);
 
             if (provider != ProviderName) return null;
 
@@ -211,21 +224,24 @@ namespace MusicBeePlugin
             // 问题在于有些歌曲括号里的内容比歌名还长
             // 所以我们这里手动获取给他加回来
             var realTitle = _mbApiInterface.NowPlaying_GetFileTag(MetaDataType.TrackTitle);
+            var realArtist = _mbApiInterface.NowPlaying_GetFileTag(MetaDataType.Artists);
 
             if (_config.convertToSCForSearching)
             {
                 realTitle = WordsHelper.ToSimplifiedChinese(realTitle);
             }
 
-            Log.Debug("realTitle: {realTitle}", realTitle);
+            Log.Debug("realTitle: {realTitle}, realArtist", realTitle, realArtist);
 
             id = TryParseNeteaseURL(specifiedId);
 
+            SearchResultSong song = null;
             if (id == 0)
             {
                 var searchResult = QueryBestMatch(realTitle, artist, album);
                 if (searchResult.Count == 0) return null;
                 Console.Error.WriteLine(string.Join(", ", searchResult));
+                song = searchResult.First();
                 id = searchResult.First().id;
             }
 
@@ -233,9 +249,9 @@ namespace MusicBeePlugin
             if (id == 0)
                 return null;
 
-            Log.Debug("Netease Id: {id}", id);
+            Log.Debug("Song Id: {id}, source: {source}", id, song.source);
 
-            var lyricResult = RequestLyric(id);
+            var lyricResult = RequestLyric(id, song);
 
             if (lyricResult.lrc?.lyric == null) return null;
 
@@ -282,14 +298,28 @@ namespace MusicBeePlugin
         public static double Similarity(INormalizedStringSimilarity algorithm, SearchResultSong song, string trackTitle, string artist, string album)
         {
             double result = 0;
-            foreach (var songartist in song.artists)
+            // caclulate similarity for multiple artists
+            double artistSimilarity = 0;
+            if (song.artists.Count > 0)
             {
-                var r = (artist.Contains(songartist.name) ? 1 : algorithm.Similarity(songartist.name, artist)) * 0.4 +
-                           algorithm.Similarity(song.album.name, album) * 0.05 +
-                           algorithm.Similarity(song.name, trackTitle) * 0.55;
-                result = Math.Max(result, r);
+                foreach (var songartist in song.artists)
+                {
+                    if (artist.ToLower().Contains(WordsHelper.ToSimplifiedChinese(songartist.name.ToLower())))
+                        artistSimilarity += Math.Max(0.9, algorithm.Similarity(WordsHelper.ToSimplifiedChinese(songartist.name.ToLower()), artist.ToLower()));
+                    else
+                        artistSimilarity += algorithm.Similarity(WordsHelper.ToSimplifiedChinese(songartist.name.ToLower()), artist.ToLower());
+                }
+                artistSimilarity = Math.Min(1, artistSimilarity);
             }
-            Log.Debug("Similarity. Result={result}\n {@song}, title:{title}, artist:{artist}, album:{album}", result, song, trackTitle, artist, album);
+
+
+
+            var r = artistSimilarity * 0.35 +
+                    algorithm.Similarity(song.album.name, album) * 0.1 +
+                    algorithm.Similarity(song.name.ToLower(), trackTitle.ToLower()) * 0.55;
+            result = Math.Max(result, r);
+
+            Log.Debug("Similarity. Result={result} {@song}", result, song, trackTitle, artist, album);
 
             return result;
         }
@@ -299,7 +329,7 @@ namespace MusicBeePlugin
             var algorithm = new JaroWinkler();
             var result = (Query($"{trackTitle} {artist} {album}")?.result?.songs
                 ?.Concat(Query(trackTitle)?.result?.songs ?? Enumerable.Empty<SearchResultSong>()) ?? Enumerable.Empty<SearchResultSong>()).ToHashSet();
-            return result.Where(song => Similarity(algorithm, song, trackTitle, artist, album) > 0.65)
+            return result.Where(song => Similarity(algorithm, song, trackTitle, artist, album) > 0.7)
                 .OrderByDescending(song =>
                 Similarity(algorithm, song, trackTitle, artist, album)
             ).ToList();
@@ -307,6 +337,40 @@ namespace MusicBeePlugin
 
         public static SearchResult Query(string s)
         {
+            SearchResult result = null;
+            QQMusicNativeApi qqApi = new QQMusicNativeApi(() => "");
+            var qqresult = qqApi.Search(s);
+            if (qqresult.Code == 0)
+            {
+                if (result == null)
+                {
+                    result = new SearchResult();
+                    result.result = new SearchResultResult();
+                    result.result.songs = new List<SearchResultSong>();
+                    result.source = Sources.QQ;
+                }
+                foreach (var song in qqresult.Req_1.Data.Body.Song.List)
+                {
+                    var resultSong = new SearchResultSong
+                    {
+                        name = song.Title,
+                        id = Convert.ToInt64(song.Id),
+                        artists = song.Singer.Select(singer => new SearchResultArtist
+                        {
+                            name = singer.Name
+                        }).ToList(),
+                        album = new SearchResultAlbum
+                        {
+                            name = song.Album?.Name
+                        },
+                        source = Sources.QQ
+                    };
+                    result.result.songs.Add(resultSong);
+                    Log.Debug("QQ Song: title: {title}, singer: {singer}, album: {album}", resultSong.name, string.Join(",", resultSong.artists.Select(a => a.name)), resultSong.album.name);
+                }
+            }
+
+            SearchResult neteaseResult = null;
             using (var client = new WebClient())
             {
                 client.Headers.Add(HttpRequestHeader.Referer, "http://music.163.com/");
@@ -327,20 +391,63 @@ namespace MusicBeePlugin
                     )
                 );
                 //var searchResult = JsonConvert.DeserializeObject<SearchResult>(Encoding.UTF8.GetString(client.UploadValues("http://music.163.com/api/search/pc", searchPost)));
-                if (searchResult.code != 200) return null;
-                return searchResult.result.songCount <= 0 ? null : searchResult;
+                if (searchResult.code == 200)
+                    neteaseResult = searchResult.result.songCount <= 0 ? null : searchResult;
+
+                if (neteaseResult != null)
+                {
+                    if (result == null)
+                    {
+                        result = neteaseResult;
+                    }
+                    else
+                    {
+                        result.result.songs.AddRange(neteaseResult.result.songs);
+                    }
+                }
             }
+
+
+            return result;
         }
 
-        private static LyricResult RequestLyric(long id)
+        private static LyricResult RequestLyric(long id, SearchResultSong song)
         {
-            using (var client = new WebClient())
+            if (song.source == Sources.NetEase)
             {
-                client.Headers.Add(HttpRequestHeader.Referer, "http://music.163.com/");
-                client.Headers.Add(HttpRequestHeader.Cookie, "appver=1.5.0.75771;");
-                var lyricResult = JsonConvert.DeserializeObject<LyricResult>(Encoding.UTF8.GetString(client.DownloadData("http://music.163.com/api/song/lyric?os=pc&id=" + id + "&lv=-1&kv=-1&tv=-1")));
-                Log.Debug("RequestLyric:{id}. Result: {@lyricResult}", id, lyricResult);
-                return lyricResult.code != 200 ? null : lyricResult;
+                using (var client = new WebClient())
+                {
+                    client.Headers.Add(HttpRequestHeader.Referer, "http://music.163.com/");
+                    client.Headers.Add(HttpRequestHeader.Cookie, "appver=1.5.0.75771;");
+                    var lyricResult = JsonConvert.DeserializeObject<LyricResult>(Encoding.UTF8.GetString(client.DownloadData("http://music.163.com/api/song/lyric?os=pc&id=" + id + "&lv=-1&kv=-1&tv=-1")));
+                    Log.Debug("RequestLyric:{id}. Result: {@lyricResult}", id, lyricResult);
+                    return lyricResult.code != 200 ? null : lyricResult;
+                }
+            }
+            else
+            {
+                QQMusicNativeApi qqApi = new QQMusicNativeApi(() => "");
+                var qqsong = qqApi.GetSong(id.ToString());
+                if (qqsong.Code != 0 || !qqsong.Data.Any())
+                    return null;
+                var qqLyric = qqApi.GetLyric(qqsong.Data[0].Mid);
+
+                if (qqLyric == null) return null;
+
+                Log.Information("QQ RequestLyric:{id}.", id);
+                Log.Verbose("Lyric:\n{lyric}", Encoding.UTF8.GetString(Convert.FromBase64String(qqLyric.Lyric)));
+                var lyricResult = new LyricResult
+                {
+                    lrc = new LyricInner
+                    {
+                        lyric = Encoding.UTF8.GetString(Convert.FromBase64String(qqLyric.Lyric))
+                    },
+                    tlyric = new LyricInner
+                    {
+                        lyric = string.IsNullOrEmpty(qqLyric.Trans) ? null : Encoding.UTF8.GetString(Convert.FromBase64String(qqLyric.Trans))
+                    }
+                };
+                return qqLyric.Code != 0 ? null : lyricResult;
             }
         }
 

@@ -6,16 +6,23 @@ using System.Collections.Generic;
 
 namespace MusicBeePlugin
 {
+    public enum Sources
+    {
+        NetEase,
+        QQ
+    }
+
     public class SearchResult
     {
         public SearchResultResult result;
         public int code;
+        public Sources source = Sources.NetEase;
     }
 
     public class SearchResultResult
     {
         public int songCount;
-        public IEnumerable<SearchResultSong> songs;
+        public List<SearchResultSong> songs;
     }
 
     public class SearchResultSong : IEquatable<SearchResultSong>
@@ -24,6 +31,7 @@ namespace MusicBeePlugin
         public long id;
         public List<SearchResultArtist> artists;
         public SearchResultAlbum album;
+        public Sources source = Sources.NetEase;
 
         public bool Equals(SearchResultSong other)
         {
