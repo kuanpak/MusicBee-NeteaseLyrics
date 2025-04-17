@@ -202,75 +202,112 @@ namespace MusicBeePlugin
         public string RetrieveLyrics(string sourceFileUrl, string artist, string trackTitle, string album,
             bool synchronisedPreferred, string provider)
         {
-            
 
-            if (_config.convertToSCForSearching)
+            try
             {
-                artist = WordsHelper.ToSimplifiedChinese(artist);
-                trackTitle = WordsHelper.ToSimplifiedChinese(trackTitle);
-                album = WordsHelper.ToSimplifiedChinese(album);
-            }
-
-            Log.Debug("RetrieveLyrics - {sourceFileUrl} | {artist} | {trackTitle} | {album} | {synchronisedPreferred} | {provider}",
-                sourceFileUrl, artist, trackTitle, album, synchronisedPreferred, provider);
-
-            if (provider != ProviderName) return null;
-
-            var id = 0L;
-            var specifiedId = _mbApiInterface.Library_GetFileTag(sourceFileUrl, MetaDataType.Custom10)
-                              ?? _mbApiInterface.NowPlaying_GetFileTag(MetaDataType.Custom10);
-
-            // MusicBee 是纯**，会自动去掉标题内的各种东西
-            // 问题在于有些歌曲括号里的内容比歌名还长
-            // 所以我们这里手动获取给他加回来
-            var realTitle = _mbApiInterface.NowPlaying_GetFileTag(MetaDataType.TrackTitle);
-            var realArtist = _mbApiInterface.NowPlaying_GetFileTag(MetaDataType.Artists);
-
-            if (_config.convertToSCForSearching)
-            {
-                realTitle = WordsHelper.ToSimplifiedChinese(realTitle);
-            }
-
-            Log.Debug("realTitle: {realTitle}, realArtist", realTitle, realArtist);
-
-            id = TryParseNeteaseURL(specifiedId);
-
-            SearchResultSong song = null;
-            if (id == 0)
-            {
-                var searchResult = QueryBestMatch(realTitle, artist, album);
-                if (searchResult.Count == 0) return null;
-                Console.Error.WriteLine(string.Join(", ", searchResult));
-                song = searchResult.First();
-                id = searchResult.First().id;
-            }
-
-            
-            if (id == 0)
-                return null;
-
-            Log.Debug("Song Id: {id}, source: {source}", id, song.source);
-
-            var lyricResult = RequestLyric(id, song);
-
-            if (lyricResult.lrc?.lyric == null) return null;
-
-            if (_config.convertToTradChinese)
-            {
-                lyricResult.lrc.lyric = WordsHelper.ToTraditionalChinese(lyricResult.lrc.lyric);
-                if (lyricResult.tlyric?.lyric != null)
+                if (_config.convertToSCForSearching)
                 {
-                    lyricResult.tlyric.lyric = WordsHelper.ToTraditionalChinese(lyricResult.tlyric.lyric);
+                    artist = WordsHelper.ToSimplifiedChinese(artist);
+                    trackTitle = WordsHelper.ToSimplifiedChinese(trackTitle);
+                    album = WordsHelper.ToSimplifiedChinese(album);
                 }
+
+                Log.Debug("RetrieveLyrics - {sourceFileUrl} | {artist} | {trackTitle} | {album} | {synchronisedPreferred} | {provider}",
+                    sourceFileUrl, artist, trackTitle, album, synchronisedPreferred, provider);
+
+                if (provider != ProviderName) return null;
+
+                var id = 0L;
+                var specifiedId = _mbApiInterface.Library_GetFileTag(sourceFileUrl, MetaDataType.Custom10)
+                                  ?? _mbApiInterface.NowPlaying_GetFileTag(MetaDataType.Custom10);
+
+                // MusicBee 是纯**，会自动去掉标题内的各种东西
+                // 问题在于有些歌曲括号里的内容比歌名还长
+                // 所以我们这里手动获取给他加回来
+                var realTitle = _mbApiInterface.NowPlaying_GetFileTag(MetaDataType.TrackTitle);
+                var realArtist = _mbApiInterface.NowPlaying_GetFileTag(MetaDataType.Artists);
+
+                if (_config.convertToSCForSearching)
+                {
+                    realTitle = WordsHelper.ToSimplifiedChinese(realTitle);
+                }
+
+                Log.Debug("realTitle: {realTitle}, realArtist", realTitle, realArtist);
+
+                id = TryParseNeteaseURL(specifiedId);
+
+                SearchResultSong song = null;
+                List<SearchResultSong> searchResult = new List<SearchResultSong>();
+                if (id == 0)
+                {
+                    searchResult = QueryBestMatch(realTitle, artist, album);
+                    if (searchResult.Count == 0) return null;
+                    Console.Error.WriteLine(string.Join(", ", searchResult));
+                    song = searchResult.First();
+                    id = searchResult.First().id;
+                }
+                else
+                {
+                    song = new SearchResultSong
+                    {
+                        id = id,
+                        source = Sources.NetEase
+                    };
+                }
+
+
+                if (id == 0)
+                    return null;
+
+                Log.Debug("Song Id: {id}, source: {source}", id, song.source);
+
+                var lyricResult = RequestLyric(id, song);
+
+
+                // Try second item from search result if the first lyric is null or doesn't have time labels
+                if (lyricResult?.lrc?.lyric == null || !lyricResult.lrc.lyric.TrimStart().StartsWith("["))
+                {
+                    if (searchResult.Count > 1)
+                    {
+                        song = searchResult[1];
+                        id = song.id;
+                        Log.Debug("Trying second search result. Song Id: {id}, source: {source}", id, song.source);
+
+                        var secondLyricResult = RequestLyric(id, song);
+
+                        if (secondLyricResult?.lrc?.lyric == null || !secondLyricResult.lrc.lyric.Contains("["))
+                        {
+                            Log.Warning("Second search result also failed to provide valid lyrics.");
+                            return null;
+                        }
+                        lyricResult = secondLyricResult;
+                    }
+                }
+
+
+
+                if (_config.convertToTradChinese)
+                {
+                    lyricResult.lrc.lyric = WordsHelper.ToTraditionalChinese(lyricResult.lrc.lyric);
+                    if (lyricResult.tlyric?.lyric != null)
+                    {
+                        lyricResult.tlyric.lyric = WordsHelper.ToTraditionalChinese(lyricResult.tlyric.lyric);
+                    }
+                }
+
+                if (lyricResult.tlyric?.lyric == null || _config.format == NeteaseConfig.OutputFormat.Original)
+                    return lyricResult.lrc.lyric; // No need to process translation
+
+                if (_config.format == NeteaseConfig.OutputFormat.Translation)
+                    return lyricResult.tlyric?.lyric ?? lyricResult.lrc.lyric;
+                // translation
+                return LyricProcessor.InjectTranslation(lyricResult.lrc.lyric, lyricResult.tlyric.lyric);
             }
-
-            if (lyricResult.tlyric?.lyric == null || _config.format == NeteaseConfig.OutputFormat.Original)
-                return lyricResult.lrc.lyric; // No need to process translation
-
-            if (_config.format == NeteaseConfig.OutputFormat.Translation)
-                return lyricResult.tlyric?.lyric ?? lyricResult.lrc.lyric;
-            // translation
-            return LyricProcessor.InjectTranslation(lyricResult.lrc.lyric, lyricResult.tlyric.lyric);
+            catch (Exception ex)
+            {
+                Log.Error(ex, "RetrieveLyrics failed: {errMsg}.", ex.Message);
+                throw;
+            }
         }
 
         public SearchResultSong QueryWithFeatRemoved(string trackTitle, string artist)
@@ -324,20 +361,36 @@ namespace MusicBeePlugin
             return result;
         }
 
+        // Queries the best matching songs based on track title, artist, and album.
+        // Uses the Jaro-Winkler algorithm to calculate similarity scores.
         public List<SearchResultSong> QueryBestMatch(string trackTitle, string artist, string album)
         {
+            // Initialize the similarity algorithm
             var algorithm = new JaroWinkler();
+
+            // Perform queries for the track title, artist, and album, and combine results
             var result = (Query($"{trackTitle} {artist} {album}")?.result?.songs
-                ?.Concat(Query(trackTitle)?.result?.songs ?? Enumerable.Empty<SearchResultSong>()) ?? Enumerable.Empty<SearchResultSong>()).ToHashSet();
+                ?.Concat(Query(trackTitle)?.result?.songs ?? Enumerable.Empty<SearchResultSong>())
+                ?? Enumerable.Empty<SearchResultSong>()).ToHashSet();
+
+            // Filter songs with a similarity score greater than 0.7 and sort them in descending order
             return result.Where(song => Similarity(algorithm, song, trackTitle, artist, album) > 0.7)
                 .OrderByDescending(song =>
                 Similarity(algorithm, song, trackTitle, artist, album)
             ).ToList();
         }
 
+        /// <summary>
+        /// Queries songs from QQ Music and Netease Cloud Music based on the given search string.
+        /// Combines results from both sources into a single SearchResult object.
+        /// </summary>
+        /// <param name="s">The search string (e.g., song title, artist, or album).</param>
+        /// <returns>A SearchResult object containing the combined results from QQ Music and Netease Cloud Music.</returns>
         public static SearchResult Query(string s)
         {
             SearchResult result = null;
+
+            // Query QQ Music API
             QQMusicNativeApi qqApi = new QQMusicNativeApi(() => "");
             var qqresult = qqApi.Search(s);
             if (qqresult.Code == 0)
@@ -349,6 +402,8 @@ namespace MusicBeePlugin
                     result.result.songs = new List<SearchResultSong>();
                     result.source = Sources.QQ;
                 }
+
+                // Process QQ Music search results
                 foreach (var song in qqresult.Req_1.Data.Body.Song.List)
                 {
                     var resultSong = new SearchResultSong
@@ -366,31 +421,33 @@ namespace MusicBeePlugin
                         source = Sources.QQ
                     };
                     result.result.songs.Add(resultSong);
-                    Log.Debug("QQ Song: title: {title}, singer: {singer}, album: {album}", resultSong.name, string.Join(",", resultSong.artists.Select(a => a.name)), resultSong.album.name);
+
+                    // Log details of the song retrieved from QQ Music
+                    Log.Debug("QQ Song: title: {title}, singer: {singer}, album: {album}",
+                        resultSong.name,
+                        string.Join(",", resultSong.artists.Select(a => a.name)),
+                        resultSong.album.name);
                 }
             }
 
+            // Query Netease Cloud Music API
             SearchResult neteaseResult = null;
             using (var client = new WebClient())
             {
                 client.Headers.Add(HttpRequestHeader.Referer, "http://music.163.com/");
-                //client.Headers.Add(HttpRequestHeader.Cookie, "appver=1.5.0.75771;");
 
-                //var searchPost = new NameValueCollection
-                //{
-                //    ["s"] = s,
-                //    ["limit"] = "6",
-                //    ["offset"] = "0",
-                //    ["type"] = "1"
-                //};
+                // Encode the search string for the URL
                 var nameEncoded = Uri.EscapeUriString(s);
+
+                // Perform the search request to Netease Cloud Music
                 var searchResult = JsonConvert.DeserializeObject<SearchResult>(
                     Encoding.UTF8.GetString(
                         client.DownloadData(
                             $"http://music.163.com/api/search/get/?csrf_token=hlpretag=&hlposttag=&s={nameEncoded}&type=1&offset=0&total=true&limit=22")
                     )
                 );
-                //var searchResult = JsonConvert.DeserializeObject<SearchResult>(Encoding.UTF8.GetString(client.UploadValues("http://music.163.com/api/search/pc", searchPost)));
+
+                // Process Netease Cloud Music search results
                 if (searchResult.code == 200)
                     neteaseResult = searchResult.result.songCount <= 0 ? null : searchResult;
 
@@ -407,7 +464,7 @@ namespace MusicBeePlugin
                 }
             }
 
-
+            // Return the combined search results
             return result;
         }
 
@@ -432,7 +489,7 @@ namespace MusicBeePlugin
                     return null;
                 var qqLyric = qqApi.GetLyric(qqsong.Data[0].Mid);
 
-                if (qqLyric == null) return null;
+                if (qqLyric?.Lyric == null) return null;
 
                 Log.Information("QQ RequestLyric:{id}.", id);
                 Log.Verbose("Lyric:\n{lyric}", Encoding.UTF8.GetString(Convert.FromBase64String(qqLyric.Lyric)));
