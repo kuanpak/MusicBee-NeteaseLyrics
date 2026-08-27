@@ -97,6 +97,12 @@ Runtime debugging: check `%APPDATA%\MusicBee\netease-*.log` (Serilog, Debug leve
 
 ## Testing & QA
 
-- Test project: `..\NeteaseLyricsTests\` (in solution, outside this repo folder). xunit 2.9.2 `[Fact]`s + FluentAssertions 7.0.0; Verify.Xunit 28.8.1 referenced but no snapshots on disk (dormant).
-- Current coverage: `F23.StringSimilarity\JaroWinklerTests.cs` only (similarity/distance edge cases incl. Chinese artist ordering). Plugin logic itself is untested — verify changes by deploying to MusicBee and exercising lyric retrieval, then reading `%APPDATA%\MusicBee\netease-*.log`.
+- Test project: `..\NeteaseLyricsTests\` (in solution, outside this repo folder). xunit 2.9.2 `[Fact]`s + FluentAssertions 7.0.0.
+- **Offline unit/contract tests**: `QQMusic\QQMusicBeanTests.cs` (Lite response deserialization contract), `F23.StringSimilarity\JaroWinklerTests.cs` (similarity edge cases incl. Chinese artist ordering).
+- **Live-API integration tests**: `Integration\*.cs` — hit real QQ Music + NetEase endpoints via the plugin's own clients (`QQMusicNativeApi`, `Plugin.Query`). Tagged `Category=Integration`, serialized via `[Collection("NetworkApi")]` to respect rate limits. They double as canaries: if a provider gates the plugin's network stack again (as QQ did to `DoSearchForQQMusicDesktop` on 2026-08-28 with `code:2001`), these fail first. Skip when offline:
+  ```
+  vstest.console.exe ..\NeteaseLyricsTests\bin\Release\NeteaseLyricsTests.dll --TestCaseFilter:"Category!=Integration"
+  ```
+- Build both Release configs before running (test project is AnyCPU; main project's last build must be AnyCPU or the suite throws `BadImageFormatException`). Deployed plugin is built `x86`.
+- Runtime verification: deploy to MusicBee and exercise lyric retrieval, then read `%APPDATA%\MusicBee\netease-*.log` (Serilog Debug-level).
 - No CI, no coverage gates.
