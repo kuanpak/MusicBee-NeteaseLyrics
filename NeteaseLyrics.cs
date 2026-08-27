@@ -265,8 +265,8 @@ namespace MusicBeePlugin
 
                 var lyricResult = RequestLyric(id, song);
 
-
-                // Try second item from search result if the first lyric is null or doesn't have time labels
+                // Fallback: only same-song alternates (other provider's copy) are valid.
+                // When none exists, null lyricResult must return null cleanly.
                 if (lyricResult?.lrc?.lyric == null || !lyricResult.lrc.lyric.TrimStart().StartsWith("["))
                 {
                     if (searchResult.Count > 1)
@@ -284,9 +284,12 @@ namespace MusicBeePlugin
                         }
                         lyricResult = secondLyricResult;
                     }
+                    else
+                    {
+                        Log.Warning("Lyric fetch failed and no same-song alternate exists; returning no lyrics.");
+                        return null;
+                    }
                 }
-
-
 
                 if (_config.convertToTradChinese)
                 {
