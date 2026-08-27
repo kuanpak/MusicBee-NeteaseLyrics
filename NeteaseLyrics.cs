@@ -503,7 +503,8 @@ namespace MusicBeePlugin
                     client.Headers.Add(HttpRequestHeader.Referer, "http://music.163.com/");
                     client.Headers.Add(HttpRequestHeader.Cookie, "appver=1.5.0.75771;");
                     var lyricResult = JsonConvert.DeserializeObject<LyricResult>(Encoding.UTF8.GetString(client.DownloadData("http://music.163.com/api/song/lyric?os=pc&id=" + id + "&lv=-1&kv=-1&tv=-1")));
-                    Log.Debug("RequestLyric:{id}. Result: {@lyricResult}", id, lyricResult);
+                    Log.Debug("NetEase RequestLyric:{id}. code={code}, lrcLen={lrcLen}, tlyricLen={tlyricLen}",
+                        id, lyricResult?.code, lyricResult?.lrc?.lyric?.Length ?? -1, lyricResult?.tlyric?.lyric?.Length ?? -1);
                     return lyricResult.code != 200 ? null : lyricResult;
                 }
             }
@@ -512,13 +513,26 @@ namespace MusicBeePlugin
                 QQMusicNativeApi qqApi = new QQMusicNativeApi(() => "");
                 var qqsong = qqApi.GetSong(id.ToString());
                 if (qqsong.Code != 0 || !qqsong.Data.Any())
+                {
+                    Log.Warning("QQ RequestLyric {id}: GetSong failed (code {code})", id, qqsong.Code);
                     return null;
-                var qqLyric = qqApi.GetLyric(qqsong.Data[0].Mid);
+                }
+                var mid = qqsong.Data[0].Mid;
+                var qqLyric = qqApi.GetLyric(mid);
 
-                if (qqLyric?.Lyric == null) return null;
+                if (qqLyric == null || qqLyric.Code != 0)
+                {
+                    // -1901 = lyric unavailable/restricted at source; 1101 = bad songmid
+                    Log.Warning("QQ RequestLyric {id} (mid {mid}): lyric fetch failed (retcode {code})", id, mid, qqLyric?.Code);
+                    return null;
+                }
+                if (string.IsNullOrEmpty(qqLyric.Lyric))
+                {
+                    Log.Warning("QQ RequestLyric {id} (mid {mid}): empty lyric body", id, mid);
+                    return null;
+                }
 
                 Log.Information("QQ RequestLyric:{id}.", id);
-                Log.Verbose("Lyric:\n{lyric}", Encoding.UTF8.GetString(Convert.FromBase64String(qqLyric.Lyric)));
                 var lyricResult = new LyricResult
                 {
                     lrc = new LyricInner
@@ -530,7 +544,7 @@ namespace MusicBeePlugin
                         lyric = string.IsNullOrEmpty(qqLyric.Trans) ? null : Encoding.UTF8.GetString(Convert.FromBase64String(qqLyric.Trans))
                     }
                 };
-                return qqLyric.Code != 0 ? null : lyricResult;
+                return lyricResult;
             }
         }
 
