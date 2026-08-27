@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using F23.StringSimilarity;
 using ToolGood.Words;
+using Serilog;
 
 namespace MusicBeePlugin
 {
@@ -166,6 +167,7 @@ namespace MusicBeePlugin
 
         /// <summary>
         /// The two-pass ladder. Returns the best candidate, or null when nothing acceptable exists.
+        /// Each decision logs its tier so production logs stay debuggable (and corpus-extractable).
         /// </summary>
         public static SearchResultSong BestMatch(TrackQuery library, IList<SearchResultSong> candidates)
         {
@@ -178,9 +180,13 @@ namespace MusicBeePlugin
             {
                 var gated = exact.Where(c => DurationWithinTolerance(library.DurationSeconds, c.durationSec)).ToList();
                 if (gated.Count > 0)
-                    return gated.OrderByDescending(c => Score(library, c)).First();
-                // exact-text matches exist but all duration-distant (live/DJ cuts):
-                // fall through to scored tier rather than serve a mistimed recording silently.
+                {
+                    var chosen = gated.OrderByDescending(c => Score(library, c)).First();
+                    Log.Information("Match[exact] {id} {name} (score {score:F3}, cands {count}, libDur {libDur}s)",
+                        chosen.id, chosen.name, Score(library, chosen), candidates.Count, library.DurationSeconds);
+                    return chosen;
+                }
+                Log.Debug("Match: exact-text candidates all duration-distant (live/DJ cuts); falling to scored tier");
             }
 
             // scored tier: threshold + margin + duration gate
@@ -200,7 +206,16 @@ namespace MusicBeePlugin
                 if (scored.Count == 1 || best.Score - runnerUp >= MarginThreshold)
                 {
                     if (ArtistSetScore(library.Artist, string.Join("、", best.Song.artists.Select(a => a.name))) > 0)
+                    {
+                        Log.Information("Match[scored] {id} {name} (score {score:F3}, runner-up {runner:F3}, cands {count})",
+                            best.Song.id, best.Song.name, best.Score, runnerUp, candidates.Count);
                         return best.Song;
+                    }
+                }
+                else
+                {
+                    Log.Debug("Match: scored-tier near-tie (best {best:F3} vs distinct runner-up {runner:F3}); trying relaxed",
+                        best.Score, runnerUp);
                 }
             }
 
@@ -216,8 +231,14 @@ namespace MusicBeePlugin
             if (relaxed.Count == 1 || rBest.Score - rRunnerUp >= MarginThreshold)
             {
                 if (ArtistSetScore(library.Artist, string.Join("、", rBest.Song.artists.Select(a => a.name))) > 0)
+                {
+                    Log.Information("Match[relaxed] {id} {name} (score {score:F3}, runner-up {runner:F3}, cands {count})",
+                        rBest.Song.id, rBest.Song.name, rBest.Score, rRunnerUp, candidates.Count);
                     return rBest.Song;
+                }
             }
+            Log.Information("Match[null] no acceptable candidate for {title} / {artist} (cands {count})",
+                library.Title, library.Artist, candidates.Count);
             return null;
         }
     }

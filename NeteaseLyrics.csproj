@@ -117,7 +117,9 @@
     <Compile Include="Matcher.cs" />
     <Compile Include="TraditionalChineseConverter.cs" />
     <Compile Include="NeteaseLyrics.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Content Include="corpus.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Compile Include="Utils\JsonUtils.cs" />
   </ItemGroup>
   <ItemGroup>
