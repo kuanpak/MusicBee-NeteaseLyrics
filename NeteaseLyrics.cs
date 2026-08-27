@@ -383,11 +383,15 @@ namespace MusicBeePlugin
             var best = Matcher.BestMatch(library, candidates);
             if (best == null) return new List<SearchResultSong>();
 
+            // Fallback pool = the chosen song only, plus its same-song alternates
+            // (other provider's copy). Different songs at lower scores are NOT
+            // fallbacks - serving them after a -1901 is how wrong lyrics leak in
+            // (2026-08-28 incident: Forward 最后旅程 fell back to a 0.65
+            // user-uploaded cover from a different artist).
             var ranked = candidates
+                .Where(c => ReferenceEquals(c, best) || Matcher.IsSameSong(best, c))
                 .OrderByDescending(c => Matcher.Score(library, c))
                 .ToList();
-
-            // best first, then the rest by score for the lyric-body fallback
             ranked.Remove(best);
             ranked.Insert(0, best);
             return ranked;

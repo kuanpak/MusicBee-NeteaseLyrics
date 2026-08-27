@@ -158,7 +158,8 @@ namespace MusicBeePlugin
             return Math.Abs(librarySeconds.Value - candidateSeconds.Value) <= DurationToleranceSeconds;
         }
 
-        private static bool IsSameSong(SearchResultSong a, SearchResultSong b)
+        /// <summary>Two catalog entries represent the same song (title + primary artist equal after normalization).</summary>
+        public static bool IsSameSong(SearchResultSong a, SearchResultSong b)
         {
             if (!string.Equals(NormalizeTitle(a.name), NormalizeTitle(b.name), StringComparison.OrdinalIgnoreCase))
                 return false;
