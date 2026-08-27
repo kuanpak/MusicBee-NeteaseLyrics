@@ -143,7 +143,12 @@ namespace MusicBeePlugin
             var artistScore = ArtistSetScore(library.Artist, string.Join("、", candidate.artists?.Select(a => a.name) ?? Enumerable.Empty<string>()));
             var albumScore = Jw.Similarity(NormalizeTitle(candidate.album?.name ?? ""), NormalizeTitle(library.Album));
             var titleScore = Jw.Similarity(NormalizeTitle(candidate.name), NormalizeTitle(library.Title));
-            return artistScore * 0.35 + albumScore * 0.1 + titleScore * 0.55;
+            var result = artistScore * 0.35 + albumScore * 0.1 + titleScore * 0.55;
+
+            // Per-candidate trace in the legacy format so log diagnosis and the
+            // corpus extractor keep working: id, artists, album, source, score.
+            Log.Debug("Similarity. Result={result} {@song}", result, candidate);
+            return result;
         }
 
         /// <summary>Duration gate: true when both known and within tolerance, or either unknown.</summary>
