@@ -1,0 +1,987 @@
+{
+  "info": {
+    "_postman_id": "177f81c1-3655-4126-9138-5c8a5d76331f",
+    "name": "QQMusicAPI",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "1307941"
+  },
+  "item": [
+    {
+      "name": "Get Lyrics",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.132 Safari/537.36",
+            "type": "text"
+          },
+          {
+            "key": "Cookie",
+            "value": "NMTID=4b0decac-9f36-4469-878b-495c50112561",
+            "type": "text"
+          },
+          {
+            "key": "Referer",
+            "value": "https://c.y.qq.com/",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "callback",
+              "value": "MusicJsonCallback_lrc",
+              "type": "text"
+            },
+            {
+              "key": "pcachetime",
+              "value": "1735645417079\n",
+              "type": "text"
+            },
+            {
+              "key": "songmid",
+              "value": "003vmBK449iwTs",
+              "type": "text"
+            },
+            {
+              "key": "g_tk",
+              "value": "5381",
+              "type": "text"
+            },
+            {
+              "key": "jsonpCallback",
+              "value": "MusicJsonCallback_lrc",
+              "type": "text"
+            },
+            {
+              "key": "loginUin",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "hostUin",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "format",
+              "value": "jsonp",
+              "type": "text"
+            },
+            {
+              "key": "inCharset",
+              "value": "utf8",
+              "type": "text"
+            },
+            {
+              "key": "outCharset",
+              "value": "utf8",
+              "type": "text"
+            },
+            {
+              "key": "notice",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "platform",
+              "value": "yqq",
+              "type": "text"
+            },
+            {
+              "key": "needNewCode",
+              "value": "0",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg",
+          "protocol": "https",
+          "host": [
+            "c",
+            "y",
+            "qq",
+            "com"
+          ],
+          "path": [
+            "lyric",
+            "fcgi-bin",
+            "fcg_query_lyric_new.fcg"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.132 Safari/537.36",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "NMTID=4b0decac-9f36-4469-878b-495c50112561",
+                "type": "text"
+              },
+              {
+                "key": "Referer",
+                "value": "https://c.y.qq.com/",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "callback",
+                  "value": "MusicJsonCallback_lrc",
+                  "type": "text"
+                },
+                {
+                  "key": "pcachetime",
+                  "value": "1735645417078\n",
+                  "type": "text"
+                },
+                {
+                  "key": "songmid",
+                  "value": "003vmBK449iwTs",
+                  "type": "text"
+                },
+                {
+                  "key": "g_tk",
+                  "value": "5381",
+                  "type": "text"
+                },
+                {
+                  "key": "jsonpCallback",
+                  "value": "MusicJsonCallback_lrc",
+                  "type": "text"
+                },
+                {
+                  "key": "loginUin",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "hostUin",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "format",
+                  "value": "jsonp",
+                  "type": "text"
+                },
+                {
+                  "key": "inCharset",
+                  "value": "utf8",
+                  "type": "text"
+                },
+                {
+                  "key": "outCharset",
+                  "value": "utf8",
+                  "type": "text"
+                },
+                {
+                  "key": "notice",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "platform",
+                  "value": "yqq",
+                  "type": "text"
+                },
+                {
+                  "key": "needNewCode",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg",
+              "protocol": "https",
+              "host": [
+                "c",
+                "y",
+                "qq",
+                "com"
+              ],
+              "path": [
+                "lyric",
+                "fcgi-bin",
+                "fcg_query_lyric_new.fcg"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Server",
+              "value": "nginx"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 31 Dec 2024 11:46:20 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json",
+              "description": "",
+              "type": "text"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept-Encoding"
+            },
+            {
+              "key": "Area",
+              "value": "sz"
+            },
+            {
+              "key": "Content-Encoding",
+              "value": "gzip"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"retcode\": 0,\n    \"code\": 0,\n    \"subcode\": 0,\n    \"lyric\": \"W3RpOuWGjeW6puiDveaEn+WKqOWQlyAo44CK5aWU6LeR5ZCn77yB5YuH5pWi55qE5aWz5Lq65Lus44CL5Ymn6ZuG5Li76aKY5puyKV0KW2FyOuWQtOiLpeW4jC/okKfmraPmpaBdClthbDrlho3luqbog73mhJ/liqjlkJddCltieTpdCltvZmZzZXQ6MF0KWzAwOjAwLjAwXeWGjeW6puiDveaEn+WKqOWQlyAo44CK5aWU6LeR5ZCn77yB5YuH5pWi55qE5aWz5Lq65Lus44CL5Ymn6ZuG5Li76aKY5puyKSAtIOWQtOiLpeW4jC/okKfmraPmpaAKWzAwOjA2LjQ0Xeivje+8muadqOeGmQpbMDA6MDcuMjhd5puy77ya5YiY5piT5Y2HClswMDowOC4zMl3nvJbmm7LvvJpGcmVkZGllIExvClswMDowOS4zNl3nm5HliLbvvJrliJjmmJPljYcKWzAwOjEwLjYxXeWls++8mgpbMDA6MTEuMDJd57Sv5ZCnIOaipuaDs+mDveaUvuS4iwpbMDA6MTUuMzNd5pS+5byD5LqG5pif5YWJ54G/54OCIOS4i+WNiueUn+mDvee7meS6huS7lgpbMDA6MjAuMDBd55S377yaClswMDoyMC4yNV3kvaDnjrDlnKgg5Li65oiR5Yqo5a655ZCXClswMDoyNC45Nl3miJHop5LoibLkuI3lj6/lj5jljJYg5oiQ5ZCN5LiL5q+P5aSp5Lqm6Zq+ClswMDozMS4wOF3lhajmg4XmnaXkuLrlv4PkuK3nmoTlrrYKWzAwOjM0LjU2XeaLhei1t+i0o+S7uyDmgLvmnKrnrpflpKrlt64KWzAwOjM5LjcyXei/veaxguWwhuadpeWvueWQpwpbMDA6NDEuNzJd5ZCI77yaClswMDo0Mi4wNl3ov73msYLlsIbmnaXlr7nlkKcKWzAwOjQ0LjMyXeS4uuS9leeqgeeEtuWPiOacieWluQpbMDA6NDkuOTNd5b2T5oSf6KeJ5peg5Yqb5oy9ClswMDo1NC4xNV3nlZnkvY/ku5Yg6L+Y5piv5oqb5byA5LuWClswMDo1OS40M13lho3luqbog73mhJ/liqjlkJcKWzAxOjAzLjA5XeWls++8mgpbMDE6MDMuNDBd5oiR5Lmf6K645LiN6ZyA54ix5LuWClswMTowNC43OF3miJHkuZ/orrjkuI3pnIDopoHku5borrDmjIIKWzAxOjA2LjM1XeeUt++8mgpbMDE6MDYuMzhd5L2g5Lmf6K6455yf6ZyA6KaB5LuWClswMTowNi42MV3kvaDkuZ/orrjnnJ/pnIDopoHku5borrDmjIIKWzAxOjE3LjEzXeWls++8mgpbMDE6MTguMzNd546w5ZyoIOiHquWwiumDveaUvuS4iwpbMDE6MjIuNTZd5Li65L2V6IS46Imy6YO95Y+Y5rehIOaAgOeWkeiHquW3seS6j+asoOS7lgpbMDE6MjcuMDJd55S377yaClswMToyNy41MV3miJHnjrDlnKgg5piv54ix5Yir5Lq65ZCXClswMTozMi4yM13miJHop5LoibLkuI3lj6/lj5jljJYg5oiQ5ZCN5LiL5q+P5aSp5Lqm6Zq+ClswMTozOC4yNV3lhajmg4XmnaXkuLrlv4PkuK3nmoTlrrYKWzAxOjQxLjc4XeaLhei1t+i0o+S7uyDmgLvmnKrnrpflpKrlt64KWzAxOjQ2Ljg4Xei/veaxguWwhuadpeWvueWQpwpbMDE6NDguOTNd5ZCI77yaClswMTo0OS4yN13ov73msYLlsIbmnaXlr7nlkKcKWzAxOjUxLjUzXeS4uuS9leeqgeeEtuWPiOacieWluQpbMDE6NTcuMTld5b2T5oSf6KeJ5peg5Yqb5oy9ClswMjowMS4yNV3nlZnkvY/ku5Yg6L+Y5piv5oqb5byA5LuWClswMjowNi41OF3lho3luqbog73mhJ/liqjlkJcKWzAyOjEwLjQzXeWls++8mgpbMDI6MTAuNjRd5oiR5Lmf6K645LiN6ZyA54ix5LuWClswMjoxMi4zMl3miJHkuZ/orrjkuI3pnIDopoHku5borrDmjIIKWzAyOjEzLjA5XeeUt++8mgpbMDI6MTMuMTNd5L2g5Lmf6K6455yf6ZyA6KaB5LuWClswMjoxMy41MV3kvaDkuZ/orrjnnJ/pnIDopoHku5borrDmjIIKWzAyOjE2Ljc0XeWQiO+8mgpbMDI6MTcuMDhd5bqU6K+l6KaB6YGX5oa+5ZCXClswMjoyMC40MV3pmo/kvr/ku5Yg5peg6LCT6L+96LW25LuWClswMjoyNS44M13opoHliKvkurrmhJ/liqjlkJcKWzAyOjI5LjQyXeWls++8mgpbMDI6MjkuNzRd5oiR5Lmf6K645LiN6ZyA54ix5LuWClswMjozMS41N13miJHkuZ/orrjkuI3pnIDopoHku5borrDmjIIKWzAyOjMxLjg3XeeUt++8mgpbMDI6MzEuOTBd5L2g5Lmf6K6455yf6ZyA6KaB5LuWClswMjozMi41Nl3kvaDkuZ/orrjnnJ/pnIDopoHku5borrDmjIIKWzAyOjM2Ljg0XUFsbCBpbnN0cnVtZW50cyBwbGF5ZWQgYW5kIHByb2dyYW1tZWQgYnnvvJpGcmVkZGllIExvClswMjozNy41N11Wb2NhbHMgcmVjb3JkZWQgYnnvvJpLZW4gV2FuIEBXYSBNdXNpYyBTdHVkaW8KWzAyOjM3LjgzXUJhY2tpbmcgdm9jYWxzIGFycmFuZ2VkIGFuZCBzdW5nIGJ577yaUmVuYSBMZXVuZy9LZW4gV2FuIEBCYXNzbGluZSBJbnN0aXR1dGUgb2YgTXVzaWMKWzAyOjM4LjMwXVZvY2FscyBlZGl0ZWQgYnnvvJpLZW4gV2FuL+WImOaYk+WNhyBAQmFzc2xpbmUgSW5zdGl0dXRlIG9mIE11c2ljClswMjozOC42OV1NaXhpbmcgYW5kIG1hc3RlcmluZyBiee+8mktlbiBXYW4v5YiY5piT5Y2HIEBXYSBNdXNpYyBTdHVkaW8=\",\n    \"trans\": \"\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Lyrics Copy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "User-Agent",
+            "value": "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.132 Safari/537.36",
+            "type": "text"
+          },
+          {
+            "key": "Cookie",
+            "value": "NMTID=4b0decac-9f36-4469-878b-495c50112561",
+            "type": "text"
+          },
+          {
+            "key": "Referer",
+            "value": "https://c.y.qq.com/",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "callback",
+              "value": "MusicJsonCallback_lrc",
+              "type": "text"
+            },
+            {
+              "key": "pcachetime",
+              "value": "1735645417078\n",
+              "type": "text"
+            },
+            {
+              "key": "songmid",
+              "value": "002tcM8F2m13Fc",
+              "type": "text"
+            },
+            {
+              "key": "g_tk",
+              "value": "5381",
+              "type": "text"
+            },
+            {
+              "key": "jsonpCallback",
+              "value": "MusicJsonCallback_lrc",
+              "type": "text"
+            },
+            {
+              "key": "loginUin",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "hostUin",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "format",
+              "value": "jsonp",
+              "type": "text"
+            },
+            {
+              "key": "inCharset",
+              "value": "utf8",
+              "type": "text"
+            },
+            {
+              "key": "outCharset",
+              "value": "utf8",
+              "type": "text"
+            },
+            {
+              "key": "notice",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "platform",
+              "value": "yqq",
+              "type": "text"
+            },
+            {
+              "key": "needNewCode",
+              "value": "0",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg",
+          "protocol": "https",
+          "host": [
+            "c",
+            "y",
+            "qq",
+            "com"
+          ],
+          "path": [
+            "lyric",
+            "fcgi-bin",
+            "fcg_query_lyric_new.fcg"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/63.0.3239.132 Safari/537.36",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "NMTID=4b0decac-9f36-4469-878b-495c50112561",
+                "type": "text"
+              },
+              {
+                "key": "Referer",
+                "value": "https://c.y.qq.com/",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "callback",
+                  "value": "MusicJsonCallback_lrc",
+                  "type": "text"
+                },
+                {
+                  "key": "pcachetime",
+                  "value": "1735645417078\n",
+                  "type": "text"
+                },
+                {
+                  "key": "songmid",
+                  "value": "002tcM8F2m13Fc",
+                  "type": "text"
+                },
+                {
+                  "key": "g_tk",
+                  "value": "5381",
+                  "type": "text"
+                },
+                {
+                  "key": "jsonpCallback",
+                  "value": "MusicJsonCallback_lrc",
+                  "type": "text"
+                },
+                {
+                  "key": "loginUin",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "hostUin",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "format",
+                  "value": "jsonp",
+                  "type": "text"
+                },
+                {
+                  "key": "inCharset",
+                  "value": "utf8",
+                  "type": "text"
+                },
+                {
+                  "key": "outCharset",
+                  "value": "utf8",
+                  "type": "text"
+                },
+                {
+                  "key": "notice",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "platform",
+                  "value": "yqq",
+                  "type": "text"
+                },
+                {
+                  "key": "needNewCode",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg",
+              "protocol": "https",
+              "host": [
+                "c",
+                "y",
+                "qq",
+                "com"
+              ],
+              "path": [
+                "lyric",
+                "fcgi-bin",
+                "fcg_query_lyric_new.fcg"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Server",
+              "value": "nginx"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 31 Dec 2024 11:57:49 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json",
+              "description": "",
+              "type": "text"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept-Encoding"
+            },
+            {
+              "key": "Area",
+              "value": "sz"
+            },
+            {
+              "key": "Content-Encoding",
+              "value": "gzip"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"retcode\": 0,\n    \"code\": 0,\n    \"subcode\": 0,\n    \"lyric\": \"W3RpOuWlveWlvei/h+S4jeWlvei/hyAo44CK5aWU6LeR5ZCn77yB5YuH5pWi55qE5aWz5Lq65Lus44CL5Ymn6ZuG54mH5bC+5puyKV0KW2FyOuiwt+Wohea6pl0KW2FsOuWlveWlvei/h+S4jeWlvei/h10KW2J5Ol0KW29mZnNldDowXQpbMDA6MDAuMDBd5aW95aW96L+H5LiN5aW96L+HICjjgIrlpZTot5HlkKfvvIHli4fmlaLnmoTlpbPkurrku6zjgIvliafpm4bniYflsL7mm7IpIC0g6LC35aiF5rqmClswMDoxMS45Nl3or43vvJrosKLmlofpm4UKWzAwOjE0LjE3Xeabsu+8muWImOaYk+WNhwpbMDA6MTYuMzld57yW5puy77ya5Y+256Wf5oGpClswMDoxOS4wNV3nm5HliLbvvJrliJjmmJPljYcKWzAwOjIxLjcwXeS4jeaUu+iHquegtApbMDA6MjUuMTBd5LiN5bGe5oiR5bCx6Lev6L+HClswMDoyOC4zNl3ov5nkuIDliLvkuI3nrYnlpoLlsIbmnaUKWzAwOjMxLjkwXeiuqeaXpeWtkOi1sOW+l+abtOa4heeIvQpbMDA6MzUuOTZd5LiN5Y+v5Luj6K++ClswMDozOC45OF3nlJ/mrbvliqvosIHog73pgb/ov4cKWzAwOjQyLjY2XeS6huino+aCsuWWnOWPguWNiuWunuWGtQpbMDA6NDYuNDhd6L+O552A6I2G5qOY5YqI5byAClswMDo1MS44OV3nq6Xor53nvo7lpb0g5Z+O5aCh6YeM5ryr5q2lClswMDo1NS42NF3nnIvng5/ngavov5nlpJzlpJrnvo7lpb0KWzAwOjU4Ljc4Xeabvue7j+a4qemmqOeahOe6puWlvQpbMDE6MDIuMzRd5b+Y5oiR5Z2m55m95Zyw5rWB6ZyyClswMTowNi4xNl3nq6Xor53lho3lpb0g6YCD5LiN6L+H5ZG96YCUClswMTowOS45Nl3oirHngavmtojmlaPlnKjnqbrmsJTkuK0KWzAxOjEzLjIwXea1geedgOazquS5n+iuuOS6puS4jeWHj+WwkeS9oOeahOatieaEjwpbMDE6MjQuMjhd5qix6Iqx55ub5byAClswMToyNy4zM13lv4PkuIDovawg56eS6YCf55ub6L29ClswMTozMS4wMV3li4fmlaLmipPntKflv4Pph4zng63niLEKWzAxOjM0Ljg5XeaXoOiwk+m8k+i1t+S4pOiFrgpbMDE6NTIuNDld5rWB5Yqo5oCn55qE57uT5p6cClswMTo1NS41Nl3lg4/niYfpo47nqb/moq3ov4cKWzAxOjU3LjkwXee6teeEtumdouWvueS4jeWlvei/h+eahCDlpb3lpb3ov4cKWzAyOjAzLjI2XeihjOijheWPmOi9u+WOu+WPkeWFiQpbMDI6MTIuMzhd56ul6K+d576O5aW9IOWfjuWgoemHjOa8q+atpQpbMDI6MTYuMjJd55yL54Of54Gr6L+Z5aSc5aSa576O5aW9ClswMjoxOS4yOV3ku47lpLHmhI/mib7lh7ropoHngrkKWzAyOjIyLjk2XeW/mOaIkeeahOaSkei1t+i/meWkqQpbMDI6MjYuODFd56ul6K+d5YaN5aW9IOmAg+S4jei/h+WRvemAlApbMDI6MzAuNDdd6Iqx54Gr5raI5pWj5Zyo56m65rCU5LitClswMjozMy44OV3pgZfmhr7lnLDmnIDnu4jlhazkuLvkuI3lj6/kuI7ku5bot7PoiJ4KWzAyOjQ0LjYwXUFsbCBpbnN0cnVtZW50cyBhcnJhbmdlZO+8mlBhdHJpY2sgWWlwClswMjo0NS4yNV1Wb2NhbHMgcmVjb3JkZWQgYnnvvJrliJjmmJPljYcvS2VuIFdhbiBAV2EgTXVzaWMgU3R1ZGlvClswMjo0NS42MV1CYWNraW5nIHZvY2FscyBhcnJhbmdlZCBhbmQgc3VuZyBiee+8mlJlbmEgTGV1bmcgQEJhc3NsaW5lIEluc3RpdHV0ZSBvZiBNdXNpYwpbMDI6NDYuMDFdVm9jYWxzIGVkaXRlZCBiee+8muWImOaYk+WNhy9LZW4gV2FuIEBCYXNzbGluZSBJbnN0aXR1dGUgb2YgTXVzaWMKWzAyOjQ2LjQwXU1peGluZyBhbmQgbWFzdGVyaW5nIGJ577yaS2VuIFdhbi/liJjmmJPljYcgQFdhIE11c2ljIFN0dWRpbw==\",\n    \"trans\": \"\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Song Info",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Referer",
+            "value": "https://c.y.qq.com",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "songid",
+              "value": "553442532",
+              "type": "text"
+            },
+            {
+              "key": "tpl",
+              "value": "yqq_song_detail",
+              "type": "text"
+            },
+            {
+              "key": "format",
+              "value": "jsonp",
+              "type": "text"
+            },
+            {
+              "key": "callback",
+              "value": "getOneSongInfoCallback",
+              "type": "text"
+            },
+            {
+              "key": "g_tk",
+              "value": "5381",
+              "type": "text"
+            },
+            {
+              "key": "jsonpCallback",
+              "value": "getOneSongInfoCallback",
+              "type": "text"
+            },
+            {
+              "key": "loginUin",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "hostUin",
+              "value": "0",
+              "type": "text"
+            },
+            {
+              "key": "platform",
+              "value": "yqq",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://c.y.qq.com/v8/fcg-bin/fcg_play_single_song.fcg",
+          "protocol": "https",
+          "host": [
+            "c",
+            "y",
+            "qq",
+            "com"
+          ],
+          "path": [
+            "v8",
+            "fcg-bin",
+            "fcg_play_single_song.fcg"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "https://c.y.qq.com",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "songid",
+                  "value": "553442532",
+                  "type": "text"
+                },
+                {
+                  "key": "tpl",
+                  "value": "yqq_song_detail",
+                  "type": "text"
+                },
+                {
+                  "key": "format",
+                  "value": "jsonp",
+                  "type": "text"
+                },
+                {
+                  "key": "callback",
+                  "value": "getOneSongInfoCallback",
+                  "type": "text"
+                },
+                {
+                  "key": "g_tk",
+                  "value": "5381",
+                  "type": "text"
+                },
+                {
+                  "key": "jsonpCallback",
+                  "value": "getOneSongInfoCallback",
+                  "type": "text"
+                },
+                {
+                  "key": "loginUin",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "hostUin",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "platform",
+                  "value": "yqq",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://c.y.qq.com/v8/fcg-bin/fcg_play_single_song.fcg",
+              "protocol": "https",
+              "host": [
+                "c",
+                "y",
+                "qq",
+                "com"
+              ],
+              "path": [
+                "v8",
+                "fcg-bin",
+                "fcg_play_single_song.fcg"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Server",
+              "value": "nginx"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 31 Dec 2024 11:56:05 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "899"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "UUID",
+              "value": "3894650891"
+            },
+            {
+              "key": "Content-Encoding",
+              "value": "gzip"
+            },
+            {
+              "key": "Content-Security-Policy",
+              "value": "script-src https: *.qq.com *.gtimg.cn *.url.cn *.tenpay.com *.qpic.cn *.qpimg.cn *.idqqimg.com *.gtimg.com *.soso.com 'unsafe-inline' 'unsafe-eval'; report-uri http://qm.music.qq.com/report_csp"
+            },
+            {
+              "key": "Content-Security-Policy",
+              "value": "script-src https: *.qq.com *.sinajs.cn *.gtimg.cn *.url.cn *.tenpay.com *.qpic.cn *.qpimg.cn *.idqqimg.com *.gtimg.com *.soso.com *.jd.com 'unsafe-inline' 'unsafe-eval'; report-uri https://stat.y.qq.com/monitor/report_csp"
+            },
+            {
+              "key": "Area",
+              "value": "sz"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"code\": 0,\n    \"data\": [\n        {\n            \"action\": {\n                \"alert\": 0,\n                \"icons\": 8929148,\n                \"msgdown\": 0,\n                \"msgfav\": 0,\n                \"msgid\": 23,\n                \"msgpay\": 0,\n                \"msgshare\": 0,\n                \"switch\": 769\n            },\n            \"aid\": 0,\n            \"album\": {\n                \"id\": 60702841,\n                \"mid\": \"0008c4Am3hsy5z\",\n                \"name\": \"好好过不好过\",\n                \"pmid\": \"0008c4Am3hsy5z_1\",\n                \"subtitle\": \"《奔跑吧！勇敢的女人们》剧集片尾曲\",\n                \"time_public\": \"2024-12-31\",\n                \"title\": \"好好过不好过\"\n            },\n            \"bpm\": 0,\n            \"data_type\": 8,\n            \"es\": \"\",\n            \"file\": {\n                \"b_30s\": 0,\n                \"e_30s\": 60000,\n                \"hires_bitdepth\": 0,\n                \"hires_sample\": 0,\n                \"media_mid\": \"002tcM8F2m13Fc\",\n                \"size_128mp3\": 2995719,\n                \"size_192aac\": 4492130,\n                \"size_192ogg\": 4209539,\n                \"size_24aac\": 0,\n                \"size_320mp3\": 7488989,\n                \"size_48aac\": 1131158,\n                \"size_96aac\": 2262532,\n                \"size_96ogg\": 2133929,\n                \"size_ape\": 0,\n                \"size_dts\": 0,\n                \"size_flac\": 38194828,\n                \"size_hires\": 0,\n                \"size_try\": 960887,\n                \"try_begin\": 0,\n                \"try_end\": 0,\n                \"url\": \"\"\n            },\n            \"fnote\": 4009,\n            \"genre\": 0,\n            \"id\": 553442532,\n            \"index_album\": 1,\n            \"index_cd\": 0,\n            \"interval\": 187,\n            \"isonly\": 0,\n            \"ksong\": {\n                \"id\": 161262431,\n                \"mid\": \"001cP8dT4WkebF\"\n            },\n            \"label\": \"0\",\n            \"language\": 1,\n            \"mid\": \"002tcM8F2m13Fc\",\n            \"modify_stamp\": 0,\n            \"mv\": {\n                \"id\": 0,\n                \"name\": \"\",\n                \"title\": \"\",\n                \"vid\": \"\",\n                \"vt\": 0\n            },\n            \"name\": \"好好过不好过\",\n            \"ov\": 0,\n            \"pay\": {\n                \"pay_down\": 0,\n                \"pay_month\": 0,\n                \"pay_play\": 0,\n                \"pay_status\": 0,\n                \"price_album\": 0,\n                \"price_track\": 0,\n                \"time_free\": 0\n            },\n            \"sa\": 2048,\n            \"singer\": [\n                {\n                    \"id\": 36878,\n                    \"mid\": \"000XrVeV16pzJc\",\n                    \"name\": \"谷娅溦\",\n                    \"pmid\": \"\",\n                    \"title\": \"谷娅溦\",\n                    \"type\": 1,\n                    \"uin\": 0\n                }\n            ],\n            \"status\": 0,\n            \"subtitle\": \"《奔跑吧！勇敢的女人们》剧集片尾曲\",\n            \"tid\": 0,\n            \"time_public\": \"2024-12-31\",\n            \"title\": \"好好过不好过\",\n            \"trace\": \"\",\n            \"type\": 0,\n            \"url\": \"\",\n            \"version\": 0,\n            \"volume\": {\n                \"gain\": -5.544,\n                \"lra\": 6.369,\n                \"peak\": 0.885\n            }\n        }\n    ],\n    \"url\": {\n        \"553442532\": \"ws.stream.qqmusic.qq.com/C100002tcM8F2m13Fc.m4a?fromtag=38\"\n    },\n    \"url1\": {},\n    \"extra_data\": [],\n    \"joox\": 1,\n    \"joox_login\": 0,\n    \"msgid\": 0\n}"
+        }
+      ]
+    },
+    {
+      "name": "Search Song",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Referer",
+            "value": "https://c.y.qq.com/",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"req_1\": {\r\n        \"method\": \"DoSearchForQQMusicDesktop\",\r\n        \"module\": \"music.search.SearchCgiService\",\r\n        \"param\": {\r\n            \"num_per_page\": \"20\",\r\n            \"page_num\": \"1\",\r\n            \"query\": \"好好过不好过 谷娅溦\",\r\n            \"search_type\": 0\r\n        }\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+          "protocol": "https",
+          "host": [
+            "u",
+            "y",
+            "qq",
+            "com"
+          ],
+          "path": [
+            "cgi-bin",
+            "musicu.fcg"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "https://c.y.qq.com/",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"req_1\": {\r\n        \"method\": \"DoSearchForQQMusicDesktop\",\r\n        \"module\": \"music.search.SearchCgiService\",\r\n        \"param\": {\r\n            \"num_per_page\": \"20\",\r\n            \"page_num\": \"1\",\r\n            \"query\": \"好好过不好过 谷娅溦\",\r\n            \"search_type\": 0\r\n        }\r\n    }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+              "protocol": "https",
+              "host": [
+                "u",
+                "y",
+                "qq",
+                "com"
+              ],
+              "path": [
+                "cgi-bin",
+                "musicu.fcg"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Tue, 31 Dec 2024 12:02:30 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json",
+              "description": "",
+              "type": "text"
+            },
+            {
+              "key": "Content-Length",
+              "value": "6699"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Server",
+              "value": "qm"
+            },
+            {
+              "key": "Content-Encoding",
+              "value": "br"
+            },
+            {
+              "key": "U-Location",
+              "value": "353026301_354209838"
+            },
+            {
+              "key": "U-Traceid",
+              "value": "42f6563f97ef89eb"
+            },
+            {
+              "key": "Area",
+              "value": "sz"
+            },
+            {
+              "key": "Area",
+              "value": "sz"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept-Encoding"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"code\": 0,\n    \"ts\": 1735646550020,\n    \"start_ts\": 1735646549831,\n    \"traceid\": \"42f6563f97ef89eb\",\n    \"req_1\": {\n        \"code\": 0,\n        \"data\": {\n            \"body\": {\n                \"album\": {\n                    \"list\": []\n                },\n                \"gedantip\": {\n                    \"tab\": 0,\n                    \"tip\": \"\"\n                },\n                \"mv\": {\n                    \"list\": []\n                },\n                \"qc\": [],\n                \"singer\": {\n                    \"list\": []\n                },\n                \"song\": {\n                    \"list\": [\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929148,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 769,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 60702841,\n                                \"mid\": \"0008c4Am3hsy5z\",\n                                \"name\": \"好好过不好过\",\n                                \"pmid\": \"0008c4Am3hsy5z_1\",\n                                \"subtitle\": \"《奔跑吧！勇敢的女人们》剧集片尾曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"好好过不好过\"\n                            },\n                            \"bpm\": 0,\n                            \"content\": \"\",\n                            \"desc\": \"《奔跑吧！勇敢的女人们》剧集片尾曲\",\n                            \"desc_hilight\": \"《奔跑吧！勇敢的女人们》剧集片尾曲\",\n                            \"docid\": \"4984430033228541168\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"002tcM8F2m13Fc\",\n                                \"size_128mp3\": 2995719,\n                                \"size_192aac\": 4492130,\n                                \"size_192ogg\": 4209539,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 7488989,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1131158,\n                                \"size_96aac\": 2262532,\n                                \"size_96ogg\": 2133929,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 38194828,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    0,\n                                    0,\n                                    0,\n                                    7119208,\n                                    0,\n                                    0\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 0,\n                                \"try_end\": 0,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 553442532,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 187,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 161262431,\n                                \"mid\": \"001cP8dT4WkebF\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 1,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"002tcM8F2m13Fc\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"好好过不好过\",\n                            \"newStatus\": 1,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 0,\n                            \"sa\": 2048,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《奔跑吧！勇敢的女人们》剧集片尾曲\",\n                            \"tag\": 0,\n                            \"tid\": 0,\n                            \"time_public\": \"2024-12-31\",\n                            \"title\": \"好好过不好过\",\n                            \"title_hilight\": \"好好过不好过\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                0,\n                                0,\n                                0\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -5.5440001487731934,\n                                \"lra\": 6.3689999580383301,\n                                \"peak\": 0.88499999046325684\n                            },\n                            \"vs\": [\n                                \"060FYAyK4Xfo9R\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929148,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 769,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 60702841,\n                                \"mid\": \"0008c4Am3hsy5z\",\n                                \"name\": \"好好过不好过\",\n                                \"pmid\": \"0008c4Am3hsy5z_1\",\n                                \"subtitle\": \"\",\n                                \"time_public\": \"\",\n                                \"title\": \"好好过不好过\"\n                            },\n                            \"bpm\": 0,\n                            \"content\": \"\",\n                            \"desc\": \"\",\n                            \"desc_hilight\": \"\",\n                            \"docid\": \"2472169880445949868\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"004IPDmS1Rc38V\",\n                                \"size_128mp3\": 2995719,\n                                \"size_192aac\": 4491684,\n                                \"size_192ogg\": 4422992,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 7488989,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1130598,\n                                \"size_96aac\": 2262095,\n                                \"size_96ogg\": 2170129,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 36325455,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    0,\n                                    0,\n                                    0,\n                                    7374340,\n                                    0,\n                                    0\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 0,\n                                \"try_end\": 0,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 553442535,\n                            \"index_album\": 2,\n                            \"index_cd\": 0,\n                            \"interval\": 187,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 161262431,\n                                \"mid\": \"001cP8dT4WkebF\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 9,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"004IPDmS1Rc38V\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"好好过不好过\",\n                            \"newStatus\": 1,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 0,\n                            \"sa\": 2064,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"\",\n                            \"tag\": 0,\n                            \"tid\": 0,\n                            \"time_public\": \"2024-12-31\",\n                            \"title\": \"好好过不好过 (伴奏)\",\n                            \"title_hilight\": \"好好过不好过 (伴奏)\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 8,\n                            \"vf\": [\n                                0,\n                                0,\n                                0\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -4.1649999618530273,\n                                \"lra\": 7.5859999656677246,\n                                \"peak\": 0.91299998760223389\n                            },\n                            \"vs\": [\n                                \"061Jlv7E3CPw9y\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 2240292,\n                                \"mid\": \"002cNd2I211b2z\",\n                                \"name\": \"使徒行者2 电视剧原声带\",\n                                \"pmid\": \"002cNd2I211b2z_1\",\n                                \"subtitle\": \"《使徒行者2》电视剧插曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"使徒行者2 电视剧原声带\"\n                            },\n                            \"bpm\": 61,\n                            \"content\": \"\",\n                            \"desc\": \"《使徒行者2》电视剧插曲\",\n                            \"desc_hilight\": \"《使徒行者2》电视剧插曲\",\n                            \"docid\": \"9384268375932975732\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 61086,\n                                \"e_30s\": 121086,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"001P4t9t22ovvK\",\n                                \"size_128mp3\": 3926938,\n                                \"size_192aac\": 5934178,\n                                \"size_192ogg\": 5681382,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 9816471,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1499597,\n                                \"size_96aac\": 2992365,\n                                \"size_96ogg\": 2849922,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 26965257,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    163893385,\n                                    26039843,\n                                    66783364,\n                                    9784959,\n                                    0,\n                                    19594262\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 61086,\n                                \"try_end\": 92850,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [\n                                {\n                                    \"act\": 3,\n                                    \"action\": {\n                                        \"alert\": 0,\n                                        \"icon2\": 134217728,\n                                        \"icons\": 8929278,\n                                        \"msgdown\": 0,\n                                        \"msgfav\": 0,\n                                        \"msgid\": 23,\n                                        \"msgpay\": 0,\n                                        \"msgshare\": 0,\n                                        \"switch\": 257,\n                                        \"switch2\": 0\n                                    },\n                                    \"album\": {\n                                        \"id\": 19215063,\n                                        \"mid\": \"002vGObY4IEVqG\",\n                                        \"name\": \"哭墙\",\n                                        \"pmid\": \"002vGObY4IEVqG_1\",\n                                        \"subtitle\": \"《使徒行者2》电视剧插曲\",\n                                        \"time_public\": \"\",\n                                        \"title\": \"哭墙\"\n                                    },\n                                    \"bpm\": 61,\n                                    \"content\": \"\",\n                                    \"desc\": \"《使徒行者2》电视剧插曲\",\n                                    \"desc_hilight\": \"《使徒行者2》电视剧插曲\",\n                                    \"docid\": \"15145768068682193482\",\n                                    \"eq\": 0,\n                                    \"es\": \"\",\n                                    \"file\": {\n                                        \"b_30s\": 26784,\n                                        \"e_30s\": 86784,\n                                        \"hires_bitdepth\": 0,\n                                        \"hires_sample\": 0,\n                                        \"media_mid\": \"003NH9ol0b3HqV\",\n                                        \"size_128mp3\": 3926922,\n                                        \"size_192aac\": 5934101,\n                                        \"size_192ogg\": 5681383,\n                                        \"size_24aac\": 0,\n                                        \"size_320mp3\": 9817012,\n                                        \"size_360ra\": [],\n                                        \"size_48aac\": 1499848,\n                                        \"size_96aac\": 2992220,\n                                        \"size_96ogg\": 2850115,\n                                        \"size_ape\": 0,\n                                        \"size_dolby\": 0,\n                                        \"size_dts\": 0,\n                                        \"size_flac\": 26965257,\n                                        \"size_hires\": 0,\n                                        \"size_new\": [\n                                            163891911,\n                                            26036793,\n                                            66783851,\n                                            9784932,\n                                            0,\n                                            19594237\n                                        ],\n                                        \"size_try\": 960887,\n                                        \"try_begin\": 61085,\n                                        \"try_end\": 92856,\n                                        \"url\": \"\"\n                                    },\n                                    \"fnote\": 4009,\n                                    \"genre\": 0,\n                                    \"grp\": [],\n                                    \"hotness\": {\n                                        \"desc\": \"\",\n                                        \"icon_url\": \"\",\n                                        \"jump_type\": 0,\n                                        \"jump_url\": \"\"\n                                    },\n                                    \"href3\": \"\",\n                                    \"id\": 105590178,\n                                    \"index_album\": 3,\n                                    \"index_cd\": 0,\n                                    \"interval\": 245,\n                                    \"isonly\": 0,\n                                    \"ksong\": {\n                                        \"id\": 209065,\n                                        \"mid\": \"003vqGQF0NwIJN\"\n                                    },\n                                    \"label\": \"0\",\n                                    \"language\": 1,\n                                    \"lyric\": \"\",\n                                    \"lyric_hilight\": \"\",\n                                    \"mid\": \"001S9flL4ZzZjx\",\n                                    \"mv\": {\n                                        \"id\": 0,\n                                        \"name\": \"\",\n                                        \"title\": \"\",\n                                        \"vid\": \"\",\n                                        \"vt\": 0\n                                    },\n                                    \"name\": \"安守本份\",\n                                    \"newStatus\": 2,\n                                    \"ov\": 0,\n                                    \"pay\": {\n                                        \"pay_down\": 0,\n                                        \"pay_month\": 0,\n                                        \"pay_play\": 0,\n                                        \"pay_status\": 0,\n                                        \"price_album\": 0,\n                                        \"price_track\": 0,\n                                        \"time_free\": 0\n                                    },\n                                    \"protect\": 0,\n                                    \"sa\": 0,\n                                    \"singer\": [\n                                        {\n                                            \"id\": 36878,\n                                            \"mid\": \"000XrVeV16pzJc\",\n                                            \"name\": \"谷娅溦\",\n                                            \"pmid\": \"\",\n                                            \"title\": \"谷娅溦\",\n                                            \"type\": 1,\n                                            \"uin\": 0\n                                        }\n                                    ],\n                                    \"status\": 0,\n                                    \"subtitle\": \"《使徒行者2》电视剧插曲\",\n                                    \"tag\": 0,\n                                    \"tid\": 0,\n                                    \"time_public\": \"2021-04-28\",\n                                    \"title\": \"安守本份\",\n                                    \"title_hilight\": \"安守本份\",\n                                    \"type\": 0,\n                                    \"url\": \"\",\n                                    \"version\": 0,\n                                    \"vf\": [\n                                        -5.9803628921508789,\n                                        0.9999690055847168,\n                                        11.473456382751465\n                                    ],\n                                    \"vi\": [\n                                        11005\n                                    ],\n                                    \"volume\": {\n                                        \"gain\": -6.0729999542236328,\n                                        \"lra\": 11.473999977111816,\n                                        \"peak\": 1\n                                    },\n                                    \"vs\": [\n                                        \"062TJ0dv2BIKc4\",\n                                        \"\",\n                                        \"\",\n                                        \"002gDR731rnnDE\",\n                                        \"002TzDbZ0aPJMz\",\n                                        \"\",\n                                        \"\",\n                                        \"\",\n                                        \"\",\n                                        \"002pubOy2vUvPw\",\n                                        \"\",\n                                        \"\"\n                                    ]\n                                }\n                            ],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 203835968,\n                            \"index_album\": 3,\n                            \"index_cd\": 0,\n                            \"interval\": 245,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 209065,\n                                \"mid\": \"003vqGQF0NwIJN\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 1,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"0041Xpkq3XMxIp\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"安守本份\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 11,\n                            \"sa\": 16384,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《使徒行者2》电视剧插曲\",\n                            \"tag\": 11,\n                            \"tid\": 0,\n                            \"time_public\": \"2017-09-15\",\n                            \"title\": \"安守本份\",\n                            \"title_hilight\": \"安守本份\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                -5.9803628921508789,\n                                0.9999690055847168,\n                                11.473456382751465\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -6.0729999542236328,\n                                \"lra\": 11.473999977111816,\n                                \"peak\": 1\n                            },\n                            \"vs\": [\n                                \"0600SUqQ40hUkC\",\n                                \"\",\n                                \"\",\n                                \"001BsQTz0iHmtG\",\n                                \"004Vz8wk3yETib\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"001D1fe81yTeaW\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 28141686,\n                                \"mid\": \"00398QkG4ekF66\",\n                                \"name\": \"天赐的声音第三季 第12期\",\n                                \"pmid\": \"00398QkG4ekF66_2\",\n                                \"subtitle\": \"\",\n                                \"time_public\": \"\",\n                                \"title\": \"天赐的声音第三季 第12期\"\n                            },\n                            \"bpm\": 82,\n                            \"content\": \"\",\n                            \"desc\": \"\",\n                            \"desc_hilight\": \"\",\n                            \"docid\": \"5758063955748882056\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"0006rzf94buKg4\",\n                                \"size_128mp3\": 4290981,\n                                \"size_192aac\": 6487823,\n                                \"size_192ogg\": 5771789,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 10727134,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1630283,\n                                \"size_96aac\": 3264295,\n                                \"size_96ogg\": 2929734,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 56365622,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    179037505,\n                                    28791168,\n                                    73142688,\n                                    9884400,\n                                    0,\n                                    21055661\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 71378,\n                                \"try_end\": 122189,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 358725561,\n                            \"index_album\": 7,\n                            \"index_cd\": 0,\n                            \"interval\": 268,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 33551259,\n                                \"mid\": \"002mrAkT1D1x2M\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 0,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"004RElfk26jCoU\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"不删\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 0,\n                            \"sa\": 1024,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                },\n                                {\n                                    \"id\": 2061723,\n                                    \"mid\": \"00055w5N02mbEc\",\n                                    \"name\": \"井胧\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"井胧\",\n                                    \"type\": 0,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"\",\n                            \"tag\": 0,\n                            \"tid\": 0,\n                            \"time_public\": \"2022-06-03\",\n                            \"title\": \"不删 (Live)\",\n                            \"title_hilight\": \"不删 (Live)\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 3,\n                            \"vf\": [\n                                -8.3357105255126953,\n                                0.9908750057220459,\n                                10.537142753601074\n                            ],\n                            \"vi\": [\n                                8313\n                            ],\n                            \"volume\": {\n                                \"gain\": -8.3120002746582031,\n                                \"lra\": 10.517000198364258,\n                                \"peak\": 0.9649999737739563\n                            },\n                            \"vs\": [\n                                \"0648pFu24MLgSi\",\n                                \"\",\n                                \"\",\n                                \"0049fLPz2xMnFF\",\n                                \"002JOQxV0lbrpa\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"0009zJxK3Y2dBP\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 32390234,\n                                \"mid\": \"002SwL8M2mYZ5y\",\n                                \"name\": \"再也不见\",\n                                \"pmid\": \"002SwL8M2mYZ5y_2\",\n                                \"subtitle\": \"《法证先锋V》剧集片尾曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"再也不见\"\n                            },\n                            \"bpm\": 66,\n                            \"content\": \"\",\n                            \"desc\": \"《法证先锋V》剧集片尾曲\",\n                            \"desc_hilight\": \"《法证先锋V》剧集片尾曲\",\n                            \"docid\": \"2350585010948933871\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"0023rejW4AfOyG\",\n                                \"size_128mp3\": 4461912,\n                                \"size_192aac\": 6725292,\n                                \"size_192ogg\": 6307914,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 11154483,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1694521,\n                                \"size_96aac\": 3391251,\n                                \"size_96ogg\": 3141358,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 58165430,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    181850142,\n                                    28540790,\n                                    74204339,\n                                    11003154,\n                                    0,\n                                    22149097\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 75513,\n                                \"try_end\": 136679,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 383541803,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 278,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 52269788,\n                                \"mid\": \"000JYU4j2hXk0z\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 0,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"000Mr5y43ViVgt\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"再也不见\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 11,\n                            \"sa\": 18432,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《法证先锋V》剧集片尾曲\",\n                            \"tag\": 11,\n                            \"tid\": 0,\n                            \"time_public\": \"2022-11-13\",\n                            \"title\": \"再也不见\",\n                            \"title_hilight\": \"再也不见\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                -5.7377967834472656,\n                                0.9999690055847168,\n                                9.7192554473876953\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -5.0710000991821289,\n                                \"lra\": 9.7170000076293945,\n                                \"peak\": 1\n                            },\n                            \"vs\": [\n                                \"060DgZef37qnew\",\n                                \"\",\n                                \"\",\n                                \"004aopXz15ddSH\",\n                                \"003o93EX3cYo32\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"002jDWXE4EGSHJ\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 21580613,\n                                \"mid\": \"003DcwgR1J9P4I\",\n                                \"name\": \"倔强\",\n                                \"pmid\": \"003DcwgR1J9P4I_1\",\n                                \"subtitle\": \"\",\n                                \"time_public\": \"\",\n                                \"title\": \"倔强\"\n                            },\n                            \"bpm\": 71,\n                            \"content\": \"\",\n                            \"desc\": \"\",\n                            \"desc_hilight\": \"\",\n                            \"docid\": \"6939611941867798492\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"0002RlCw0aoL4c\",\n                                \"size_128mp3\": 3577502,\n                                \"size_192aac\": 5375109,\n                                \"size_192ogg\": 4954504,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 8943068,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1365939,\n                                \"size_96aac\": 2740822,\n                                \"size_96ogg\": 2586357,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 46912886,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    148152551,\n                                    24345106,\n                                    62370658,\n                                    8622894,\n                                    0,\n                                    17802768\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 90931,\n                                \"try_end\": 118134,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 320574237,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 223,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 22712030,\n                                \"mid\": \"001tVlgc1Ehu6B\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 0,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"002Ggl800hivnR\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"倔强\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 11,\n                            \"sa\": 18432,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"\",\n                            \"tag\": 11,\n                            \"tid\": 0,\n                            \"time_public\": \"2021-08-24\",\n                            \"title\": \"倔强\",\n                            \"title_hilight\": \"倔强\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                -8.2158823013305664,\n                                0.9999690055847168,\n                                10.927979469299316\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -8.6409997940063477,\n                                \"lra\": 10.855999946594238,\n                                \"peak\": 0.95999997854232788\n                            },\n                            \"vs\": [\n                                \"064gdbFU38T9h1\",\n                                \"\",\n                                \"\",\n                                \"003ccuNO0PFc5F\",\n                                \"004IRklw2DbHKG\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"001GevvH1U7Lod\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 21,\n                                \"icon2\": 134217728,\n                                \"icons\": 8535932,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 14,\n                                \"msgpay\": 6,\n                                \"msgshare\": 0,\n                                \"switch\": 16889603,\n                                \"switch2\": 524288\n                            },\n                            \"album\": {\n                                \"id\": 56735168,\n                                \"mid\": \"004CnWT30LfWoz\",\n                                \"name\": \"一级保护动物\",\n                                \"pmid\": \"004CnWT30LfWoz_1\",\n                                \"subtitle\": \"\",\n                                \"time_public\": \"\",\n                                \"title\": \"一级保护动物\"\n                            },\n                            \"bpm\": 0,\n                            \"content\": \"\",\n                            \"desc\": \"\",\n                            \"desc_hilight\": \"\",\n                            \"docid\": \"8919861164169552809\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 0,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"000e7cuY2GqLA7\",\n                                \"size_128mp3\": 3721296,\n                                \"size_192aac\": 5605094,\n                                \"size_192ogg\": 5024221,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 9302932,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1415372,\n                                \"size_96aac\": 2832296,\n                                \"size_96ogg\": 2531802,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 45004066,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    140129822,\n                                    21049882,\n                                    54995683,\n                                    8531736,\n                                    0,\n                                    16530551\n                                ],\n                                \"size_try\": 0,\n                                \"try_begin\": 71918,\n                                \"try_end\": 120786,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 523619433,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 232,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 153728701,\n                                \"mid\": \"000lLSQE3DcByq\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 1,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"000e7cuY2GqLA7\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"一级保护动物\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 1,\n                                \"pay_month\": 1,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 200,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 0,\n                            \"sa\": 0,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"\",\n                            \"tag\": 0,\n                            \"tid\": 0,\n                            \"time_public\": \"2024-10-14\",\n                            \"title\": \"一级保护动物\",\n                            \"title_hilight\": \"一级保护动物\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                -6.1215801239013672,\n                                0.995697021484375,\n                                7.4908370971679688\n                            ],\n                            \"vi\": [\n                                6574\n                            ],\n                            \"volume\": {\n                                \"gain\": -5.7129998207092285,\n                                \"lra\": 7.4010000228881836,\n                                \"peak\": 0.97899997234344482\n                            },\n                            \"vs\": [\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"0021k8Ap1gTD9k\",\n                                \"003vYMnX3qSXtv\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"002E6D610tpBnQ\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 24303133,\n                                \"mid\": \"002z8oav0fpZ8T\",\n                                \"name\": \"我要和你在一起\",\n                                \"pmid\": \"002z8oav0fpZ8T_1\",\n                                \"subtitle\": \"《爱上我的衰神》电视剧插曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"我要和你在一起\"\n                            },\n                            \"bpm\": 0,\n                            \"content\": \"\",\n                            \"desc\": \"《爱上我的衰神》电视剧插曲\",\n                            \"desc_hilight\": \"《爱上我的衰神》电视剧插曲\",\n                            \"docid\": \"10768816349277561619\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"004ScFC71c4tIw\",\n                                \"size_128mp3\": 3953268,\n                                \"size_192aac\": 6000736,\n                                \"size_192ogg\": 5511419,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 9882554,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1521279,\n                                \"size_96aac\": 3050976,\n                                \"size_96ogg\": 2797940,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 49833217,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    157733826,\n                                    24917276,\n                                    64698493,\n                                    9330313,\n                                    0,\n                                    18929065\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 74954,\n                                \"try_end\": 104146,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 337553350,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 246,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 25834018,\n                                \"mid\": \"003Z18J70SvPSA\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 1,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"004PI58p1NsCDJ\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"我要和你在一起\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 11,\n                            \"sa\": 18432,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《爱上我的衰神》电视剧插曲\",\n                            \"tag\": 11,\n                            \"tid\": 0,\n                            \"time_public\": \"2021-12-27\",\n                            \"title\": \"我要和你在一起\",\n                            \"title_hilight\": \"我要和你在一起\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                -6.503882884979248,\n                                0.98892199993133545,\n                                10.751950263977051\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -6.504000186920166,\n                                \"lra\": 10.753000259399414,\n                                \"peak\": 0.9779999852180481\n                            },\n                            \"vs\": [\n                                \"0624MlhN3LxNl8\",\n                                \"\",\n                                \"\",\n                                \"001zfsLs1p74tl\",\n                                \"001EIN1q2BM9wT\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"001Gs3T414VOPX\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 41788685,\n                                \"mid\": \"000g1bf04VLKq2\",\n                                \"name\": \"不会道别\",\n                                \"pmid\": \"000g1bf04VLKq2_1\",\n                                \"subtitle\": \"《你好，我的大夫》剧集片尾曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"不会道别\"\n                            },\n                            \"bpm\": 68,\n                            \"content\": \"\",\n                            \"desc\": \"《你好，我的大夫》剧集片尾曲\",\n                            \"desc_hilight\": \"《你好，我的大夫》剧集片尾曲\",\n                            \"docid\": \"14923527696982252413\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"0030oDUP2TY9Px\",\n                                \"size_128mp3\": 4038937,\n                                \"size_192aac\": 6031175,\n                                \"size_192ogg\": 5608092,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 10097047,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1518473,\n                                \"size_96aac\": 3040660,\n                                \"size_96ogg\": 2844566,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 55499297,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    181714300,\n                                    29546921,\n                                    76369483,\n                                    9672842,\n                                    0,\n                                    20386719\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 71361,\n                                \"try_end\": 131489,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 435673352,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 252,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 94754029,\n                                \"mid\": \"004KSlug03TmtS\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 1,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"0030oDUP2TY9Px\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"不会道别\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 11,\n                            \"sa\": 16384,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《你好，我的大夫》剧集片尾曲\",\n                            \"tag\": 11,\n                            \"tid\": 0,\n                            \"time_public\": \"2023-09-11\",\n                            \"title\": \"不会道别\",\n                            \"title_hilight\": \"不会道别\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                -9.2822675704956055,\n                                0.9999690055847168,\n                                5.0994758605957031\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -9.6829996109008789,\n                                \"lra\": 5.1009998321533203,\n                                \"peak\": 1\n                            },\n                            \"vs\": [\n                                \"061QxHwq0VLJoe\",\n                                \"\",\n                                \"\",\n                                \"002Ry0Sr2fj29r\",\n                                \"0002bri33WToUY\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"0042VzfV1MtfO0\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 19215063,\n                                \"mid\": \"002vGObY4IEVqG\",\n                                \"name\": \"哭墙\",\n                                \"pmid\": \"002vGObY4IEVqG_1\",\n                                \"subtitle\": \"《香港爱情故事》电视剧片尾曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"哭墙\"\n                            },\n                            \"bpm\": 69,\n                            \"content\": \"\",\n                            \"desc\": \"《香港爱情故事》电视剧片尾曲\",\n                            \"desc_hilight\": \"《香港爱情故事》电视剧片尾曲\",\n                            \"docid\": \"17189982892892292137\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"004RQAYe4RKE6J\",\n                                \"size_128mp3\": 4453545,\n                                \"size_192aac\": 6759021,\n                                \"size_192ogg\": 6404949,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 11133466,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1717795,\n                                \"size_96aac\": 3434191,\n                                \"size_96ogg\": 3175890,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 28603986,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    178320248,\n                                    27953286,\n                                    72646038,\n                                    10988530,\n                                    0,\n                                    22815034\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 71437,\n                                \"try_end\": 126414,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 287389743,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 278,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 15346062,\n                                \"mid\": \"001kM9nl3AJRUl\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 1,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"004RQAYe4RKE6J\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"哭墙\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 11,\n                            \"sa\": 16384,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《香港爱情故事》电视剧片尾曲\",\n                            \"tag\": 11,\n                            \"tid\": 0,\n                            \"time_public\": \"2021-04-28\",\n                            \"title\": \"哭墙\",\n                            \"title_hilight\": \"哭墙\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                -4.8461427688598633,\n                                0.998291015625,\n                                15.659196853637695\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -4.8509998321533203,\n                                \"lra\": 15.668999671936035,\n                                \"peak\": 1\n                            },\n                            \"vs\": [\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"002A9v4v3DaLzc\",\n                                \"002Qllzq33DbiN\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"001ok7R62r6mCN\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 47127072,\n                                \"mid\": \"002Luo9M102cOj\",\n                                \"name\": \"阿拉斯加海湾\",\n                                \"pmid\": \"002Luo9M102cOj_2\",\n                                \"subtitle\": \"《婚后事》剧集插曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"阿拉斯加海湾\"\n                            },\n                            \"bpm\": 0,\n                            \"content\": \"\",\n                            \"desc\": \"《婚后事》剧集插曲\",\n                            \"desc_hilight\": \"《婚后事》剧集插曲\",\n                            \"docid\": \"2361646963535511995\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"00407sPz4FhjcW\",\n                                \"size_128mp3\": 3936545,\n                                \"size_192aac\": 5920913,\n                                \"size_192ogg\": 5405898,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 9841055,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1496167,\n                                \"size_96aac\": 3008184,\n                                \"size_96ogg\": 2703543,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 50757907,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    0,\n                                    24584436,\n                                    64010040,\n                                    9227795,\n                                    0,\n                                    18343113\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 47674,\n                                \"try_end\": 78996,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 472273925,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 245,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 123048588,\n                                \"mid\": \"000rR3MX2HsoTp\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 0,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"003zk0z40Kyhfw\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"阿拉斯加海湾\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 12,\n                            \"sa\": 0,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《婚后事》剧集插曲\",\n                            \"tag\": 12,\n                            \"tid\": 0,\n                            \"time_public\": \"2024-02-26\",\n                            \"title\": \"阿拉斯加海湾\",\n                            \"title_hilight\": \"阿拉斯加海湾\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                0,\n                                0,\n                                0\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -7.0479998588562012,\n                                \"lra\": 15.217000007629395,\n                                \"peak\": 1\n                            },\n                            \"vs\": [\n                                \"061TmRvV3g4K7t\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"001RP37B0pPaGB\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"001aj1Xp0GYBT7\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 19215063,\n                                \"mid\": \"002vGObY4IEVqG\",\n                                \"name\": \"哭墙\",\n                                \"pmid\": \"002vGObY4IEVqG_1\",\n                                \"subtitle\": \"《金宵大厦》电视剧片尾曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"哭墙\"\n                            },\n                            \"bpm\": 54,\n                            \"content\": \"\",\n                            \"desc\": \"《金宵大厦》电视剧片尾曲\",\n                            \"desc_hilight\": \"《金宵大厦》电视剧片尾曲\",\n                            \"docid\": \"17510789966153868967\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 17856,\n                                \"e_30s\": 77856,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"0046frb64KGHd8\",\n                                \"size_128mp3\": 3821602,\n                                \"size_192aac\": 5761001,\n                                \"size_192ogg\": 4948326,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 9553667,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1421827,\n                                \"size_96aac\": 2930898,\n                                \"size_96ogg\": 2517105,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 18610163,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    132646936,\n                                    18709211,\n                                    49229542,\n                                    8317380,\n                                    0,\n                                    16343809\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 66632,\n                                \"try_end\": 94859,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 237912110,\n                            \"index_album\": 4,\n                            \"index_cd\": 0,\n                            \"interval\": 238,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 6329117,\n                                \"mid\": \"003EnRzm1LhUYP\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 0,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"0046frb64KGHd8\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"今宵多珍重\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 12,\n                            \"sa\": 0,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《金宵大厦》电视剧片尾曲\",\n                            \"tag\": 12,\n                            \"tid\": 0,\n                            \"time_public\": \"2021-04-28\",\n                            \"title\": \"今宵多珍重\",\n                            \"title_hilight\": \"今宵多珍重\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                -1.7436000108718872,\n                                0.7365720272064209,\n                                15.256716728210449\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -1.5640000104904175,\n                                \"lra\": 15.184000015258789,\n                                \"peak\": 0.70800000429153442\n                            },\n                            \"vs\": [\n                                \"06417XtC3ZBJnU\",\n                                \"\",\n                                \"\",\n                                \"0010JsUS3odRaW\",\n                                \"004M0bbf15tz1f\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"001I5P122kDRYv\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 40411486,\n                                \"mid\": \"000qW3RX2M7RXc\",\n                                \"name\": \"城市迷雾\",\n                                \"pmid\": \"000qW3RX2M7RXc_1\",\n                                \"subtitle\": \"《破毒强人》剧集片尾曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"城市迷雾\"\n                            },\n                            \"bpm\": 0,\n                            \"content\": \"\",\n                            \"desc\": \"《破毒强人》剧集片尾曲\",\n                            \"desc_hilight\": \"《破毒强人》剧集片尾曲\",\n                            \"docid\": \"16219861029016087485\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"000cjTHS4WuZFn\",\n                                \"size_128mp3\": 3820762,\n                                \"size_192aac\": 5630227,\n                                \"size_192ogg\": 5328433,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 9551610,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1439272,\n                                \"size_96aac\": 2860749,\n                                \"size_96ogg\": 2647933,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 50368333,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    0,\n                                    25464282,\n                                    66210916,\n                                    9141691,\n                                    0,\n                                    18243014\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 82305,\n                                \"try_end\": 124934,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 425785174,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 238,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 88547412,\n                                \"mid\": \"001FKyLb1D6RUc\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 0,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"001avANI29RMxT\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"城市迷雾\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 11,\n                            \"sa\": 16384,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《破毒强人》剧集片尾曲\",\n                            \"tag\": 11,\n                            \"tid\": 0,\n                            \"time_public\": \"2023-07-31\",\n                            \"title\": \"城市迷雾\",\n                            \"title_hilight\": \"城市迷雾\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                0,\n                                0,\n                                0\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -7.1539998054504395,\n                                \"lra\": 11.23799991607666,\n                                \"peak\": 1\n                            },\n                            \"vs\": [\n                                \"061zFWpD3w5b6S\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"001LQ6kW46qvP2\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"003PrfTb0PIVxb\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 21,\n                                \"icon2\": 134217728,\n                                \"icons\": 8535932,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 14,\n                                \"msgpay\": 6,\n                                \"msgshare\": 0,\n                                \"switch\": 16889603,\n                                \"switch2\": 524288\n                            },\n                            \"album\": {\n                                \"id\": 56782280,\n                                \"mid\": \"002OO6HW4UNAb8\",\n                                \"name\": \"去拥抱你想拥抱的\",\n                                \"pmid\": \"002OO6HW4UNAb8_1\",\n                                \"subtitle\": \"\",\n                                \"time_public\": \"\",\n                                \"title\": \"去拥抱你想拥抱的\"\n                            },\n                            \"bpm\": 0,\n                            \"content\": \"\",\n                            \"desc\": \"\",\n                            \"desc_hilight\": \"\",\n                            \"docid\": \"5816132757531722483\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 0,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"002VGUsG3Etpav\",\n                                \"size_128mp3\": 3855469,\n                                \"size_192aac\": 5825341,\n                                \"size_192ogg\": 5182636,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 9638352,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1468567,\n                                \"size_96aac\": 2938451,\n                                \"size_96ogg\": 2664069,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 49528566,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    0,\n                                    24639052,\n                                    64528443,\n                                    8638896,\n                                    0,\n                                    17190928\n                                ],\n                                \"size_try\": 0,\n                                \"try_begin\": 75020,\n                                \"try_end\": 127503,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 523935394,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 240,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 153786983,\n                                \"mid\": \"003IoYhB14T9qE\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 0,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"002VGUsG3Etpav\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"去拥抱你想拥抱的\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 1,\n                                \"pay_month\": 1,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 200,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 0,\n                            \"sa\": 0,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"\",\n                            \"tag\": 0,\n                            \"tid\": 0,\n                            \"time_public\": \"2024-10-15\",\n                            \"title\": \"去拥抱你想拥抱的\",\n                            \"title_hilight\": \"去拥抱你想拥抱的\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                0,\n                                0,\n                                0\n                            ],\n                            \"vi\": [\n                                6574\n                            ],\n                            \"volume\": {\n                                \"gain\": -5.7319998741149902,\n                                \"lra\": 6.0019998550415039,\n                                \"peak\": 0.98900002241134644\n                            },\n                            \"vs\": [\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"001nvcO40ZghRA\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"001lgNwo3P93iP\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929278,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 257,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 55839132,\n                                \"mid\": \"0028AFum4Voqn4\",\n                                \"name\": \"在一起\",\n                                \"pmid\": \"0028AFum4Voqn4_1\",\n                                \"subtitle\": \"《企业强人》剧集片尾曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"在一起\"\n                            },\n                            \"bpm\": 0,\n                            \"content\": \"\",\n                            \"desc\": \"《企业强人》剧集片尾曲\",\n                            \"desc_hilight\": \"《企业强人》剧集片尾曲\",\n                            \"docid\": \"2267496980970914373\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"001tHZKS4AMCKZ\",\n                                \"size_128mp3\": 3433310,\n                                \"size_192aac\": 5198295,\n                                \"size_192ogg\": 4959906,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 8582986,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1304892,\n                                \"size_96aac\": 2615865,\n                                \"size_96ogg\": 2452112,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 23241482,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    147728053,\n                                    23084050,\n                                    59168143,\n                                    8410512,\n                                    0,\n                                    16749621\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 44058,\n                                \"try_end\": 79897,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 515941479,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 214,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 151454834,\n                                \"mid\": \"000dzz7C0uttxz\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 0,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"001tHZKS4AMCKZ\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"在一起\",\n                            \"newStatus\": 2,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 0,\n                            \"sa\": 2048,\n                            \"singer\": [\n                                {\n                                    \"id\": 36878,\n                                    \"mid\": \"000XrVeV16pzJc\",\n                                    \"name\": \"谷娅溦\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"谷娅溦\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《企业强人》剧集片尾曲\",\n                            \"tag\": 0,\n                            \"tid\": 0,\n                            \"time_public\": \"2024-09-17\",\n                            \"title\": \"在一起\",\n                            \"title_hilight\": \"在一起\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                -6.7507219314575195,\n                                0.99844402074813843,\n                                6.2934927940368652\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -6.6700000762939453,\n                                \"lra\": 6.3189997673034668,\n                                \"peak\": 1\n                            },\n                            \"vs\": [\n                                \"064UHVwl0Kud02\",\n                                \"\",\n                                \"\",\n                                \"003dpCXT3Pl6TS\",\n                                \"004cZZ1g4K807y\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"003TWiBR1Uwy0j\",\n                                \"\",\n                                \"\"\n                            ]\n                        }\n                    ]\n                },\n                \"songlist\": {\n                    \"list\": []\n                },\n                \"user\": {\n                    \"list\": []\n                },\n                \"zhida\": {\n                    \"list\": []\n                }\n            },\n            \"code\": 0,\n            \"feedbackURL\": \"\",\n            \"meta\": {\n                \"cid\": \"\",\n                \"curpage\": 1,\n                \"dir\": \"L\",\n                \"display_order\": [],\n                \"ein\": 15,\n                \"estimate_sum\": 43,\n                \"expid\": \",,0,,\",\n                \"feedbackPlaceId\": \"\",\n                \"is_filter\": 0,\n                \"next_page_start\": {},\n                \"nextpage\": 2,\n                \"perpage\": 15,\n                \"query\": \"好好过不好过 谷娅溦\",\n                \"report_info\": {\n                    \"items\": {}\n                },\n                \"result_trustworthy\": 1,\n                \"ret\": 0,\n                \"safetyType\": 0,\n                \"safetyUrl\": \"\",\n                \"searchid\": \"\",\n                \"sid\": \"\",\n                \"sin\": 0,\n                \"step_rela_syntax_tree\": {},\n                \"sum\": 40,\n                \"tab_list\": [\n                    100,\n                    0,\n                    3,\n                    4,\n                    2,\n                    1,\n                    15,\n                    101,\n                    7,\n                    8\n                ],\n                \"uid\": \"\",\n                \"v\": 0\n            },\n            \"ver\": 0\n        }\n    }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Search Song Copy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Referer",
+            "value": "https://c.y.qq.com/",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"req_1\": {\r\n        \"method\": \"DoSearchForQQMusicDesktop\",\r\n        \"module\": \"music.search.SearchCgiService\",\r\n        \"param\": {\r\n            \"num_per_page\": \"20\",\r\n            \"page_num\": \"1\",\r\n            \"query\": \"再度能感動嗎 吳若希、蕭正楠\",\r\n            \"search_type\": 0\r\n        }\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+          "protocol": "https",
+          "host": [
+            "u",
+            "y",
+            "qq",
+            "com"
+          ],
+          "path": [
+            "cgi-bin",
+            "musicu.fcg"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "https://c.y.qq.com/",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"req_1\": {\r\n        \"method\": \"DoSearchForQQMusicDesktop\",\r\n        \"module\": \"music.search.SearchCgiService\",\r\n        \"param\": {\r\n            \"num_per_page\": \"20\",\r\n            \"page_num\": \"1\",\r\n            \"query\": \"再度能感動嗎 吳若希、蕭正楠\",\r\n            \"search_type\": 0\r\n        }\r\n    }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://u.y.qq.com/cgi-bin/musicu.fcg",
+              "protocol": "https",
+              "host": [
+                "u",
+                "y",
+                "qq",
+                "com"
+              ],
+              "path": [
+                "cgi-bin",
+                "musicu.fcg"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Tue, 31 Dec 2024 12:07:19 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json",
+              "description": "",
+              "type": "text"
+            },
+            {
+              "key": "Content-Length",
+              "value": "1665"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Server",
+              "value": "qm"
+            },
+            {
+              "key": "Content-Encoding",
+              "value": "br"
+            },
+            {
+              "key": "U-Location",
+              "value": "515748763_354586966"
+            },
+            {
+              "key": "U-Traceid",
+              "value": "436ac11c6b263e77"
+            },
+            {
+              "key": "Area",
+              "value": "sz"
+            },
+            {
+              "key": "Area",
+              "value": "sz"
+            },
+            {
+              "key": "Vary",
+              "value": "Accept-Encoding"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"code\": 0,\n    \"ts\": 1735646839677,\n    \"start_ts\": 1735646839533,\n    \"traceid\": \"436ac11c6b263e77\",\n    \"req_1\": {\n        \"code\": 0,\n        \"data\": {\n            \"body\": {\n                \"album\": {\n                    \"list\": []\n                },\n                \"gedantip\": {\n                    \"tab\": 0,\n                    \"tip\": \"\"\n                },\n                \"mv\": {\n                    \"list\": []\n                },\n                \"qc\": [],\n                \"singer\": {\n                    \"list\": []\n                },\n                \"song\": {\n                    \"list\": [\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929148,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 769,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 60702500,\n                                \"mid\": \"001Zv2wQ1kjQYR\",\n                                \"name\": \"再度能感动吗\",\n                                \"pmid\": \"001Zv2wQ1kjQYR_1\",\n                                \"subtitle\": \"《奔跑吧！勇敢的女人们》剧集主题曲\",\n                                \"time_public\": \"\",\n                                \"title\": \"再度能感动吗\"\n                            },\n                            \"bpm\": 0,\n                            \"content\": \"\",\n                            \"desc\": \"《奔跑吧！勇敢的女人们》剧集主题曲\",\n                            \"desc_hilight\": \"《奔跑吧！勇敢的女人们》剧集主题曲\",\n                            \"docid\": \"16993246727697710187\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"003vmBK449iwTs\",\n                                \"size_128mp3\": 2727815,\n                                \"size_192aac\": 4131307,\n                                \"size_192ogg\": 3961550,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 6819218,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1037096,\n                                \"size_96aac\": 2078345,\n                                \"size_96ogg\": 1991994,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 37397299,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    0,\n                                    0,\n                                    0,\n                                    6875792,\n                                    0,\n                                    0\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 0,\n                                \"try_end\": 0,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 553440933,\n                            \"index_album\": 1,\n                            \"index_cd\": 0,\n                            \"interval\": 170,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 161214570,\n                                \"mid\": \"000KSAf744RFR2\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 1,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"003vmBK449iwTs\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"再度能感动吗\",\n                            \"newStatus\": 1,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 0,\n                            \"sa\": 2048,\n                            \"singer\": [\n                                {\n                                    \"id\": 3757,\n                                    \"mid\": \"001E7ELU1UeaEH\",\n                                    \"name\": \"吴若希\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"吴若希\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                },\n                                {\n                                    \"id\": 4516,\n                                    \"mid\": \"001KiVwy4XVGv9\",\n                                    \"name\": \"萧正楠\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"萧正楠\",\n                                    \"type\": 0,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"《奔跑吧！勇敢的女人们》剧集主题曲\",\n                            \"tag\": 0,\n                            \"tid\": 0,\n                            \"time_public\": \"2024-12-31\",\n                            \"title\": \"再度能感动吗\",\n                            \"title_hilight\": \"再度能感动吗\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 0,\n                            \"vf\": [\n                                0,\n                                0,\n                                0\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -6.7199997901916504,\n                                \"lra\": 3.4719998836517334,\n                                \"peak\": 1\n                            },\n                            \"vs\": [\n                                \"062vorRS4T7fN1\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\"\n                            ]\n                        },\n                        {\n                            \"act\": 3,\n                            \"action\": {\n                                \"alert\": 0,\n                                \"icon2\": 134217728,\n                                \"icons\": 8929148,\n                                \"msgdown\": 0,\n                                \"msgfav\": 0,\n                                \"msgid\": 23,\n                                \"msgpay\": 0,\n                                \"msgshare\": 0,\n                                \"switch\": 769,\n                                \"switch2\": 0\n                            },\n                            \"album\": {\n                                \"id\": 60702500,\n                                \"mid\": \"001Zv2wQ1kjQYR\",\n                                \"name\": \"再度能感动吗\",\n                                \"pmid\": \"001Zv2wQ1kjQYR_1\",\n                                \"subtitle\": \"\",\n                                \"time_public\": \"\",\n                                \"title\": \"再度能感动吗\"\n                            },\n                            \"bpm\": 0,\n                            \"content\": \"\",\n                            \"desc\": \"\",\n                            \"desc_hilight\": \"\",\n                            \"docid\": \"5935975137240390297\",\n                            \"eq\": 0,\n                            \"es\": \"\",\n                            \"file\": {\n                                \"b_30s\": 0,\n                                \"e_30s\": 60000,\n                                \"hires_bitdepth\": 0,\n                                \"hires_sample\": 0,\n                                \"media_mid\": \"004U8DBk0p1yYJ\",\n                                \"size_128mp3\": 2727815,\n                                \"size_192aac\": 4131722,\n                                \"size_192ogg\": 4131454,\n                                \"size_24aac\": 0,\n                                \"size_320mp3\": 6819218,\n                                \"size_360ra\": [],\n                                \"size_48aac\": 1037603,\n                                \"size_96aac\": 2078210,\n                                \"size_96ogg\": 2040968,\n                                \"size_ape\": 0,\n                                \"size_dolby\": 0,\n                                \"size_dts\": 0,\n                                \"size_flac\": 37080445,\n                                \"size_hires\": 0,\n                                \"size_new\": [\n                                    0,\n                                    0,\n                                    0,\n                                    7038293,\n                                    0,\n                                    0\n                                ],\n                                \"size_try\": 960887,\n                                \"try_begin\": 0,\n                                \"try_end\": 0,\n                                \"url\": \"\"\n                            },\n                            \"fnote\": 4009,\n                            \"genre\": 0,\n                            \"grp\": [],\n                            \"hotness\": {\n                                \"desc\": \"\",\n                                \"icon_url\": \"\",\n                                \"jump_type\": 0,\n                                \"jump_url\": \"\"\n                            },\n                            \"href3\": \"\",\n                            \"id\": 553440934,\n                            \"index_album\": 2,\n                            \"index_cd\": 0,\n                            \"interval\": 170,\n                            \"isonly\": 0,\n                            \"ksong\": {\n                                \"id\": 161214570,\n                                \"mid\": \"000KSAf744RFR2\"\n                            },\n                            \"label\": \"0\",\n                            \"language\": 9,\n                            \"lyric\": \"\",\n                            \"lyric_hilight\": \"\",\n                            \"mid\": \"004U8DBk0p1yYJ\",\n                            \"mv\": {\n                                \"id\": 0,\n                                \"name\": \"\",\n                                \"title\": \"\",\n                                \"vid\": \"\",\n                                \"vt\": 0\n                            },\n                            \"name\": \"再度能感动吗\",\n                            \"newStatus\": 1,\n                            \"ov\": 0,\n                            \"pay\": {\n                                \"pay_down\": 0,\n                                \"pay_month\": 0,\n                                \"pay_play\": 0,\n                                \"pay_status\": 0,\n                                \"price_album\": 0,\n                                \"price_track\": 0,\n                                \"time_free\": 0\n                            },\n                            \"protect\": 0,\n                            \"sa\": 2064,\n                            \"singer\": [\n                                {\n                                    \"id\": 3757,\n                                    \"mid\": \"001E7ELU1UeaEH\",\n                                    \"name\": \"吴若希\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"吴若希\",\n                                    \"type\": 1,\n                                    \"uin\": 0\n                                },\n                                {\n                                    \"id\": 4516,\n                                    \"mid\": \"001KiVwy4XVGv9\",\n                                    \"name\": \"萧正楠\",\n                                    \"pmid\": \"\",\n                                    \"title\": \"萧正楠\",\n                                    \"type\": 0,\n                                    \"uin\": 0\n                                }\n                            ],\n                            \"status\": 0,\n                            \"subtitle\": \"\",\n                            \"tag\": 0,\n                            \"tid\": 0,\n                            \"time_public\": \"2024-12-31\",\n                            \"title\": \"再度能感动吗 (伴奏)\",\n                            \"title_hilight\": \"再度能感动吗 (伴奏)\",\n                            \"type\": 0,\n                            \"url\": \"\",\n                            \"version\": 8,\n                            \"vf\": [\n                                0,\n                                0,\n                                0\n                            ],\n                            \"vi\": [\n                                11005\n                            ],\n                            \"volume\": {\n                                \"gain\": -5.8559999465942383,\n                                \"lra\": 3.2409999370574951,\n                                \"peak\": 1\n                            },\n                            \"vs\": [\n                                \"060Bf3oS0ExXgq\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\",\n                                \"\"\n                            ]\n                        }\n                    ]\n                },\n                \"songlist\": {\n                    \"list\": []\n                },\n                \"user\": {\n                    \"list\": []\n                },\n                \"zhida\": {\n                    \"list\": []\n                }\n            },\n            \"code\": 0,\n            \"feedbackURL\": \"\",\n            \"meta\": {\n                \"cid\": \"\",\n                \"curpage\": 1,\n                \"dir\": \"L\",\n                \"display_order\": [],\n                \"ein\": 15,\n                \"estimate_sum\": 2,\n                \"expid\": \",,0,,\",\n                \"feedbackPlaceId\": \"\",\n                \"is_filter\": 0,\n                \"next_page_start\": {},\n                \"nextpage\": -1,\n                \"perpage\": 15,\n                \"query\": \"再度能感動嗎 吳若希、蕭正楠\",\n                \"report_info\": {\n                    \"items\": {}\n                },\n                \"result_trustworthy\": 1,\n                \"ret\": 0,\n                \"safetyType\": 0,\n                \"safetyUrl\": \"\",\n                \"searchid\": \"\",\n                \"sid\": \"\",\n                \"sin\": 0,\n                \"step_rela_syntax_tree\": {},\n                \"sum\": 2,\n                \"tab_list\": [\n                    100,\n                    0,\n                    3,\n                    4,\n                    2,\n                    1,\n                    15,\n                    101,\n                    7,\n                    8\n                ],\n                \"uid\": \"\",\n                \"v\": 0\n            },\n            \"ver\": 0\n        }\n    }\n}"
+        }
+      ]
+    }
+  ]
+}

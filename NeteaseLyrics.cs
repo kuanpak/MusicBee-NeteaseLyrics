@@ -241,7 +241,8 @@ namespace MusicBeePlugin
                 List<SearchResultSong> searchResult = new List<SearchResultSong>();
                 if (id == 0)
                 {
-                    searchResult = QueryBestMatch(realTitle, artist, album);
+                    var dur = _mbApiInterface.NowPlaying_GetDuration();
+                    searchResult = QueryBestMatch(realTitle, artist, album, dur > 0 ? dur : (int?)null);
                     if (searchResult.Count == 0) return null;
                     Console.Error.WriteLine(string.Join(", ", searchResult));
                     song = searchResult.First();
@@ -289,10 +290,10 @@ namespace MusicBeePlugin
 
                 if (_config.convertToTradChinese)
                 {
-                    lyricResult.lrc.lyric = WordsHelper.ToTraditionalChinese(lyricResult.lrc.lyric);
+                    lyricResult.lrc.lyric = TraditionalChineseConverter.Convert(lyricResult.lrc.lyric);
                     if (lyricResult.tlyric?.lyric != null)
                     {
-                        lyricResult.tlyric.lyric = WordsHelper.ToTraditionalChinese(lyricResult.tlyric.lyric);
+                        lyricResult.tlyric.lyric = TraditionalChineseConverter.Convert(lyricResult.tlyric.lyric);
                     }
                 }
 
@@ -366,23 +367,30 @@ namespace MusicBeePlugin
             return result;
         }
 
-        // Queries the best matching songs based on track title, artist, and album.
-        // Uses the Jaro-Winkler algorithm to calculate similarity scores.
-        public List<SearchResultSong> QueryBestMatch(string trackTitle, string artist, string album)
+        // Ranks candidates with the Matcher two-pass ladder (docs/adr/0001..0003).
+        // Returns a list so RetrieveLyrics can fall back to the second result when
+        // the first lyric body turns out empty/unsynced.
+        public List<SearchResultSong> QueryBestMatch(string trackTitle, string artist, string album, int? durationSeconds = null)
         {
-            // Initialize the similarity algorithm
-            var algorithm = new JaroWinkler();
-
-            // Perform queries for the track title, artist, and album, and combine results
-            var result = (Query($"{trackTitle} {artist} {album}")?.result?.songs
+            var candidates = (Query($"{trackTitle} {artist} {album}")?.result?.songs
                 ?.Concat(Query(trackTitle)?.result?.songs ?? Enumerable.Empty<SearchResultSong>())
-                ?? Enumerable.Empty<SearchResultSong>()).ToHashSet();
+                ?? Enumerable.Empty<SearchResultSong>())
+                .GroupBy(c => c.id).Select(g => g.First()) // dedupe by catalog id
+                .ToList();
 
-            // Filter songs with a similarity score greater than 0.7 and sort them in descending order
-            return result.Where(song => Similarity(algorithm, song, trackTitle, artist, album) >= 0.7)
-                .OrderByDescending(song =>
-                Similarity(algorithm, song, trackTitle, artist, album)
-            ).ToList();
+            var library = new TrackQuery(trackTitle, artist, album, durationSeconds);
+
+            var best = Matcher.BestMatch(library, candidates);
+            if (best == null) return new List<SearchResultSong>();
+
+            var ranked = candidates
+                .OrderByDescending(c => Matcher.Score(library, c))
+                .ToList();
+
+            // best first, then the rest by score for the lyric-body fallback
+            ranked.Remove(best);
+            ranked.Insert(0, best);
+            return ranked;
         }
 
         /// <summary>
@@ -429,6 +437,7 @@ namespace MusicBeePlugin
                         {
                             name = song.Album?.Name
                         },
+                        durationSec = song.Interval,
                         source = Sources.QQ
                     };
                     result.result.songs.Add(resultSong);
@@ -462,6 +471,11 @@ namespace MusicBeePlugin
                 // Process Netease Cloud Music search results
                 if (searchResult.code == 200)
                     neteaseResult = searchResult.result.songCount <= 0 ? null : searchResult;
+
+                // NetEase duration is milliseconds; normalize to seconds for the duration gate
+                if (neteaseResult != null)
+                    foreach (var ns in neteaseResult.result.songs)
+                        if (ns.duration > 0) ns.durationSec = (int)(ns.duration / 1000);
 
                 if (neteaseResult != null)
                 {

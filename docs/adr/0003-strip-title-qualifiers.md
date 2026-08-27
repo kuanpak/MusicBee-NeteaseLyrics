@@ -1,0 +1,3 @@
+# Strip bracketed qualifiers from titles before scoring; duration guards recordings
+
+Provider titles carry bracketed release-variant suffixes (`（DJ版）`, `(Live)`, `(Explicit)`), and JW penalizes same-song candidates for them. We decided to strip both full-width and ASCII bracket groups from both sides before title similarity, keeping the qualifiers only as a tie-breaker bonus when both sides agree. Whether a candidate is a different *recording* (live/DJ/instrumental — same title, mistimed lyrics) is deliberately not the bracket's job: the strict-pass duration gate (ADR-0001) is the mechanism for that.

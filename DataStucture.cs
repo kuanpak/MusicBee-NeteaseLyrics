@@ -31,6 +31,8 @@ namespace MusicBeePlugin
         public long id;
         public List<SearchResultArtist> artists;
         public SearchResultAlbum album;
+        public int? durationSec;
+        public long duration; // NetEase search JSON: milliseconds
         public Sources source = Sources.NetEase;
 
         public bool Equals(SearchResultSong other)
