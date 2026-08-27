@@ -334,6 +334,7 @@ namespace MusicBeePlugin
 
         public static double Similarity(INormalizedStringSimilarity algorithm, SearchResultSong song, string trackTitle, string artist, string album)
         {
+            string artistNameLower = artist.ToLower();
             double result = 0;
             // caclulate similarity for multiple artists
             double artistSimilarity = 0;
@@ -341,10 +342,13 @@ namespace MusicBeePlugin
             {
                 foreach (var songartist in song.artists)
                 {
-                    if (artist.ToLower().Contains(WordsHelper.ToSimplifiedChinese(songartist.name.ToLower())))
-                        artistSimilarity += Math.Max(0.9, algorithm.Similarity(WordsHelper.ToSimplifiedChinese(songartist.name.ToLower()), artist.ToLower()));
+                    string simplifiedArtist = WordsHelper.ToSimplifiedChinese(songartist.name.ToLower());
+                    if (artistNameLower.Contains(simplifiedArtist) || simplifiedArtist.Contains(artistNameLower))
+                    {
+                        artistSimilarity += Math.Max(0.9, algorithm.Similarity(simplifiedArtist, artistNameLower));
+                    }
                     else
-                        artistSimilarity += algorithm.Similarity(WordsHelper.ToSimplifiedChinese(songartist.name.ToLower()), artist.ToLower());
+                        artistSimilarity += algorithm.Similarity(simplifiedArtist, artistNameLower);
                 }
                 artistSimilarity = Math.Min(1, artistSimilarity);
             }
@@ -374,7 +378,7 @@ namespace MusicBeePlugin
                 ?? Enumerable.Empty<SearchResultSong>()).ToHashSet();
 
             // Filter songs with a similarity score greater than 0.7 and sort them in descending order
-            return result.Where(song => Similarity(algorithm, song, trackTitle, artist, album) > 0.7)
+            return result.Where(song => Similarity(algorithm, song, trackTitle, artist, album) >= 0.7)
                 .OrderByDescending(song =>
                 Similarity(algorithm, song, trackTitle, artist, album)
             ).ToList();

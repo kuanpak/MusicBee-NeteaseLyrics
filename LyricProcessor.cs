@@ -30,7 +30,7 @@ namespace MusicBeePlugin
                 if (!string.IsNullOrEmpty(originalEntry.content) && originalEntry.content != "//")
                 {
                     var translationEntry = translationEntries.FirstOrDefault(entry => entry.timeLabel == originalEntry.timeLabel);
-                    if (translationEntry != null)
+                    if (!string.IsNullOrEmpty(translationEntry?.content) && translationEntry.content != "//")
                         originalEntry.content += " / " + translationEntry.content;
                 }
             }
