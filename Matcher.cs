@@ -46,6 +46,10 @@ namespace MusicBeePlugin
         private static readonly Regex BracketRegex = new Regex(@"[（(【\[][^）)】\]]*[）)】\]]", RegexOptions.Compiled);
         private static readonly Regex LeadingNumberRegex = new Regex(@"^\s*\d+\s*[.、]?\s*", RegexOptions.Compiled);
         private static readonly Regex FeatRegex = new Regex(@"\s*(feat\.?|ft\.?)\s+\S+.*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        // trailing version tags without brackets: "Song - Instrumental", "Song-Live"
+        private static readonly Regex VersionSuffixRegex = new Regex(
+            @"[\s\-–—]+(instrumental|acapella|a cappella|karaoke|remix|live|demo|acoustic|version|ver\.?|伴奏|纯音乐|純音樂)\s*$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex WhitespaceRegex = new Regex(@"\s+", RegexOptions.Compiled);
         // zero-width/invisible chars (U+200B etc.) appear in provider names and break equality
         private static readonly Regex InvisibleRegex = new Regex(@"[\u200B-\u200D\uFEFF\u00AD]", RegexOptions.Compiled);
@@ -55,6 +59,7 @@ namespace MusicBeePlugin
             var s = InvisibleRegex.Replace(WordsHelper.ToSimplifiedChinese((title ?? "").ToLowerInvariant()), "");
             s = BracketRegex.Replace(s, " ");
             s = FeatRegex.Replace(s, " ");
+            s = VersionSuffixRegex.Replace(s, "");
             s = LeadingNumberRegex.Replace(s, "");
             s = WhitespaceRegex.Replace(s, " ").Trim();
             return s;
