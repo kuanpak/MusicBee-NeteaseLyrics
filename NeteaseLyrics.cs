@@ -15,6 +15,7 @@ using F23.StringSimilarity.Interfaces;
 using ToolGood.Words;
 using Serilog;
 using MusicLyricApp.Api.Music;
+using MusicBeePlugin.Models;
 
 namespace MusicBeePlugin
 {
@@ -394,21 +395,27 @@ namespace MusicBeePlugin
         {
             SearchResult result = null;
 
-            // Query QQ Music API
+            // Query QQ Music API (DoSearchForQQMusicLite: songs at req_1.data.body.item_song[])
             QQMusicNativeApi qqApi = new QQMusicNativeApi(() => "");
             var qqresult = qqApi.Search(s);
-            if (qqresult.Code == 0)
+            var qqSongs = (qqresult?.Req_1?.Code == 0 && qqresult.Req_1.Data?.Body?.Item_song != null)
+                ? qqresult.Req_1.Data.Body.Item_song
+                : new QQMusicBean.Song[0];
+            if (qqSongs.Length == 0)
+            {
+                Log.Warning("QQ search returned no songs. OuterCode={outerCode} InnerCode={innerCode}",
+                    qqresult?.Code, qqresult?.Req_1?.Code);
+            }
+            else
             {
                 if (result == null)
                 {
                     result = new SearchResult();
                     result.result = new SearchResultResult();
                     result.result.songs = new List<SearchResultSong>();
-                    result.source = Sources.QQ;
                 }
 
-                // Process QQ Music search results
-                foreach (var song in qqresult.Req_1.Data.Body.Song.List)
+                foreach (var song in qqSongs)
                 {
                     var resultSong = new SearchResultSong
                     {
@@ -432,8 +439,9 @@ namespace MusicBeePlugin
                         string.Join(",", resultSong.artists.Select(a => a.name)),
                         resultSong.album.name);
                 }
-            }
 
+                result.source = Sources.QQ;
+            }
             // Query Netease Cloud Music API
             SearchResult neteaseResult = null;
             using (var client = new WebClient())

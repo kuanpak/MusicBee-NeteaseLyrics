@@ -23,25 +23,38 @@ namespace MusicLyricApp.Api.Music
             return "https://c.y.qq.com/";
         }
 
+        /// <summary>
+        /// search song by keyword.
+        /// DoSearchForQQMusicDesktop was gated behind a login wall for non-browser network
+        /// stacks (req_1.code 2001, empty list) on 2026-08-28; the Lite variant with the
+        /// qqmusiclight comm block still serves anonymous requests. Response songs live at
+        /// data.body.item_song[] instead of data.body.song.list[].
+        /// </summary>
         public QQMusicBean.MusicFcgApiResult Search(string keyword)
         {
-            // 0单曲 2专辑 1歌手 3歌单 7歌词 12mv
-            int type = 0;
-
             var data = new Dictionary<string, object>
                 {
                     {
+                        "comm", new Dictionary<string, object>
+                        {
+                            { "ct", 11 },
+                            { "cv", "1003006" },
+                            { "v", "1003006" },
+                            { "tmeAppID", "qqmusiclight" },
+                        }
+                    },
+                    {
                         "req_1", new Dictionary<string, object>
                         {
-                            { "method", "DoSearchForQQMusicDesktop" },
+                            { "method", "DoSearchForQQMusicLite" },
                             { "module", "music.search.SearchCgiService" },
                             {
                                 "param", new Dictionary<string, object>
                                 {
-                                    { "num_per_page", "20" },
-                                    { "page_num", "1" },
+                                    { "num_per_page", 20 },
+                                    { "page_num", 1 },
                                     { "query", keyword },
-                                    { "search_type", type },
+                                    { "search_type", 0 },
                                 }
                             }
                         }

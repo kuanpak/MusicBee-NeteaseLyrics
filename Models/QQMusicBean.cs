@@ -90,10 +90,15 @@ namespace MusicBeePlugin.Models
                         public MusicFcgReq1DataBodyAlbum Album { get; set; }
 
                         /// <summary>
-                        /// 单曲查询结果
+                        /// 单曲查询结果 (DoSearchForQQMusicDesktop: data.body.song.list[])
                         /// </summary>
                         public MusicFcgReq1DataBodySong Song { get; set; }
-                        
+
+                        /// <summary>
+                        /// 单曲查询结果 (DoSearchForQQMusicLite: data.body.item_song[])
+                        /// </summary>
+                        public Song[] Item_song { get; set; }
+
                         /// <summary>
                         /// 歌单查询结果
                         /// </summary>
