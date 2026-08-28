@@ -5,7 +5,7 @@ MusicBee plugin (`mb_NeteaseLyrics.dll`) that fetches synchronized lyrics from N
 ## Project Overview
 
 - MusicBee loads the class `MusicBeePlugin.Plugin` from the built `mb_NeteaseLyrics.dll` and calls `RetrieveLyrics(...)` when it needs lyrics for the playing track.
-- Search results from both providers are ranked with JaroWinkler string similarity; best match wins, second match is the retry fallback.
+- Candidates from both providers are ranked by the pure `Matcher` engine (`Matcher.cs`, docs/adr/0001-0003): exact-match tier → scored tier (threshold 0.7 + margin 0.05 vs distinct songs + duration gate Δ≤5s) → relaxed pass preserving legacy recall. Lyric-fetch fallback retries only same-song alternates (other provider's copy), never a different song.
 - Serilog writes daily-rolling logs to MusicBee's persistent storage (`Setting_GetPersistentStoragePath()` → `%APPDATA%\MusicBee`, i.e. `C:\Users\Jacky\AppData\Roaming\MusicBee\netease-YYYYMMDD.log`). Plugin config (`netease_config`) lives in the same folder.
 
 ## Architecture & Data Flow
@@ -17,7 +17,7 @@ flowchart LR
     RL -->|tag pin: Custom10 netease=ID| Q[QueryBestMatch]
     RL -->|search| NE[NetEase API music.163.com]
     RL -->|search| QQ[QQMusicNativeApi u.y.qq.com]
-    Q --> JW[JaroWinkler ranking]
+    Q --> JW[Matcher ladder: exact / scored / relaxed]
     RL --> LY[RequestLyric - lrc + tlyric]
     LY --> LP[LyricProcessor.InjectTranslation]
     LP -->|LRC string| MB
@@ -27,9 +27,9 @@ flowchart LR
 2. **Lyrics callback** — `RetrieveLyrics(sourceFileUrl, artist, trackTitle, album, synchronisedPreferred, provider)` in `NeteaseLyrics.cs`. Returns `null` unless `provider == "Netease Lyrics (Jacky ver)"`. Re-reads raw title/artist tags (`NowPlaying_GetFileTag`) because MusicBee strips bracketed content.
 3. **ID pinning** — a `Custom10` tag value like `netease=12345` (or a pasted URL, parsed by `TryParseNeteaseURL`) bypasses search entirely.
 4. **Search** — NetEase `GET music.163.com/api/search/get/` and QQ `POST u.y.qq.com/cgi-bin/musicu.fcg` (`Api/Music/QQMusicNativeApi.cs`), normalized to `SearchResultSong` tagged with `Sources.NetEase`/`Sources.QQ`.
-5. **Ranking** — `Similarity()`: JaroWinkler with weights artist 0.35 / album 0.1 / title 0.55; containment floor 0.9, accept ≥ 0.7.
+5. **Ranking** — `Matcher.BestMatch` (`QueryBestMatch` adapter in `NeteaseLyrics.cs`): exact tier (normalized title + artist-set equality), scored tier (artist-set Jaccard 0.35 + album JW 0.1 + core-title JW 0.55; margin rule vs distinct songs), duration gate (Δ≤5s when both known — `NowPlaying_GetDuration()` is ms, converted; unknown never vetoes), relaxed fallback. Title normalization strips bracket qualifiers, feat fragments, version suffixes (`- Instrumental`), leading numbers, zero-width chars; folds punctuation; converts script. Artist sets are order-insensitive with containment equivalence (`Sherman 潘靜文` = `潘静文`).
 6. **Lyric fetch** — NetEase `GET music.163.com/api/song/lyric?os=pc&id=...`; QQ `c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg` (jsonp wrapper stripped, Base64/UTF-8-decoded body).
-7. **Merge & return** — `LyricProcessor.InjectTranslation` folds `tlyric` (translation) into `lrc` by matching time labels (`" / "` separator, skips `//` placeholders, ordinal-sorted); optional ToolGood.Words traditional→simplified conversion; LRC string returned to MusicBee.
+7. **Merge & return** — `LyricProcessor.InjectTranslation` folds `tlyric` (translation) into `lrc` by matching time labels (`" / "` separator, skips `//` placeholders, ordinal-sorted); optional SC→TC via `TraditionalChineseConverter.cs` (fixes ToolGood.Words 3.0.3.3 dictionary defects: `一个→一個` not `一箇`, zodiac `丑` never becomes `醜`); LRC string returned to MusicBee.
 
 **Patterns to preserve:** all HTTP is synchronous `WebClient` (`System.Net.Http` is NOT referenced — keep it that way). All JSON is reflection-based Newtonsoft via `Utils/JsonUtils.cs` extensions (`ToEntity<T>`/`ToJson<T>`). Errors: catch/log at the `RetrieveLyrics` boundary, then rethrow.
 
@@ -80,8 +80,9 @@ Runtime debugging: check `%APPDATA%\MusicBee\netease-*.log` (Serilog, Debug leve
 
 ## Important Files
 
-- `NeteaseLyrics.cs` — plugin entry: lifecycle, `RetrieveLyrics`, search/match logic, config persistence, Serilog init.
-- `MusicBeeInterface.cs` — vendored host API (partial `Plugin` class, api struct, enums). Never edit.
+- `NeteaseLyrics.cs` — plugin entry: lifecycle, `RetrieveLyrics`, search/lyric fetch, config persistence, Serilog init.
+- `Matcher.cs` — pure matching engine (two-pass ladder). No network, no MusicBee API — durations passed in. `docs/adr/0001-0003` + `CONTEXT.md` document the design decisions and glossary.
+- `TraditionalChineseConverter.cs` — SC→TC with dictionary-defect corrections.
 - `LyricProcessor.cs` — LRC translation merge.
 - `Api/Music/BaseNativeApi.cs`, `Api/Music/QQMusicNativeApi.cs` — HTTP clients (WebClient, UA/Referer/Cookie headers, jsonp unwrapping).
 - `NeteaseLyrics.csproj` — non-SDK net48; PackageReference deps: Costura.Fody 5.7.0, MSBuildTasks 1.5.0.235, Newtonsoft.Json 13.0.3, Serilog.Sinks.File 6.0.0, ToolGood.Words 3.0.3.3.
@@ -97,8 +98,7 @@ Runtime debugging: check `%APPDATA%\MusicBee\netease-*.log` (Serilog, Debug leve
 
 ## Testing & QA
 
-- Test project: `..\NeteaseLyricsTests\` (in solution, outside this repo folder). xunit 2.9.2 `[Fact]`s + FluentAssertions 7.0.0.
-- **Offline unit/contract tests**: `QQMusic\QQMusicBeanTests.cs` (Lite response deserialization contract), `F23.StringSimilarity\JaroWinklerTests.cs` (similarity edge cases incl. Chinese artist ordering).
+- **Offline unit/contract tests**: `Matching\MatcherTests.cs` (ladder tiers, normalization, artist sets, incident pins — Ms. Icy punctuation/units, Forward 最后旅程 fallback, STAY exact-tier), `Matching\CorpusRegressionTests.cs` (replays the full 188-track production corpus from `corpus.json`; pins no-wrong-family, exact-tier injectivity, NULLs confined to adjudicated cover-only pools, named wins), `QQMusic\QQMusicBeanTests.cs` (Lite response deserialization contract), `F23.StringSimilarity\JaroWinklerTests.cs`.
 - **Live-API integration tests**: `Integration\*.cs` — hit real QQ Music + NetEase endpoints via the plugin's own clients (`QQMusicNativeApi`, `Plugin.Query`). Tagged `Category=Integration`, serialized via `[Collection("NetworkApi")]` to respect rate limits. They double as canaries: if a provider gates the plugin's network stack again (as QQ did to `DoSearchForQQMusicDesktop` on 2026-08-28 with `code:2001`), these fail first. Skip when offline:
   ```
   vstest.console.exe ..\NeteaseLyricsTests\bin\Release\NeteaseLyricsTests.dll --TestCaseFilter:"Category!=Integration"
