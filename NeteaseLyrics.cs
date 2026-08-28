@@ -479,7 +479,8 @@ namespace MusicBeePlugin
                     result.result.songs.Add(resultSong);
 
                     // Log details of the song retrieved from QQ Music
-                    Log.Debug("QQ Song: title: {title}, singer: {singer}, album: {album}",
+                    Log.Debug("QQ Song: id: {id}, title: {title}, singer: {singer}, album: {album}",
+                        resultSong.id,
                         resultSong.name,
                         string.Join(",", resultSong.artists.Select(a => a.name)),
                         resultSong.album.name);
