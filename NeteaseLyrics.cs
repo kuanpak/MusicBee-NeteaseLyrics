@@ -270,9 +270,14 @@ namespace MusicBeePlugin
 
                 var lyricResult = RequestLyric(id, song);
 
-                // Fallback: only same-song alternates (other provider's copy) are valid.
-                // When none exists, null lyricResult must return null cleanly.
-                if (lyricResult?.lrc?.lyric == null || !lyricResult.lrc.lyric.TrimStart().StartsWith("["))
+                bool IsSynced(string body) => body != null && body.TrimStart().StartsWith("[");
+
+                // Fallback ladder:
+                //   1. chosen song's synced body
+                //   2. same-song alternate's synced body (other provider's copy)
+                //   3. cleaned unsynced text of the chosen song (only QQ prose bodies exist)
+                // Never a different song.
+                if (!IsSynced(lyricResult?.lrc?.lyric))
                 {
                     if (searchResult.Count > 1)
                     {
@@ -282,16 +287,26 @@ namespace MusicBeePlugin
 
                         var secondLyricResult = RequestLyric(id, song);
 
-                        if (secondLyricResult?.lrc?.lyric == null || !secondLyricResult.lrc.lyric.Contains("["))
+                        if (!IsSynced(secondLyricResult?.lrc?.lyric))
                         {
-                            Log.Warning("Second search result also failed to provide valid lyrics.");
-                            return null;
+                            Log.Warning("Second search result also failed to provide synced lyrics.");
+                            lyricResult = secondLyricResult; // may still hold unsynced text
                         }
-                        lyricResult = secondLyricResult;
+                        else
+                        {
+                            lyricResult = secondLyricResult;
+                        }
                     }
-                    else
+
+                    if (!IsSynced(lyricResult?.lrc?.lyric))
                     {
-                        Log.Warning("Lyric fetch failed and no same-song alternate exists; returning no lyrics.");
+                        var cleaned = CleanUnsyncedLyric(lyricResult?.lrc?.lyric);
+                        if (!string.IsNullOrEmpty(cleaned))
+                        {
+                            Log.Information("Serving cleaned unsynced lyric for {id} (no synced body available).", id);
+                            return cleaned;
+                        }
+                        Log.Warning("Lyric fetch failed: no synced body and no usable unsynced text.");
                         return null;
                     }
                 }
@@ -558,6 +573,27 @@ namespace MusicBeePlugin
                 };
                 return lyricResult;
             }
+        }
+
+        /// <summary>
+        /// QQ sometimes serves unsynced prose bodies: a metadata preamble (release
+        /// time, description, credits) followed by the lyric text after a
+        /// "Lyrics:" marker. Extract the lyric portion; collapse blank-run noise.
+        /// Returns null when nothing usable remains.
+        /// </summary>
+        private static string CleanUnsyncedLyric(string body)
+        {
+            if (string.IsNullOrEmpty(body)) return null;
+            var text = body.Replace("\r\n", "\n");
+            var idx = text.IndexOf("Lyrics:", StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0) text = text.Substring(idx + "Lyrics:".Length);
+            var lines = text.Split('\n')
+                .Select(l => l.Trim())
+                .Where(l => l.Length > 0)
+                .Where(l => !l.StartsWith("《") || l.Contains("]") || text.IndexOf("Lyrics:") < 0) // drop title header when prose-only
+                .ToList();
+            if (lines.Count == 0) return null;
+            return string.Join("\r\n", lines);
         }
 
         private static string GetFirstSeq(string s)
