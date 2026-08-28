@@ -242,6 +242,11 @@ namespace MusicBeePlugin
                 if (id == 0)
                 {
                     var dur = _mbApiInterface.NowPlaying_GetDuration();
+                    // NowPlaying_GetDuration returns milliseconds; candidate durations
+                    // are seconds. Values > 10000 are unambiguously ms (a >2.7h "seconds"
+                    // reading is impossible for a track).
+                    if (dur > 10000) dur = dur / 1000;
+                    Log.Debug("Library duration for gate: {dur}s", dur);
                     searchResult = QueryBestMatch(realTitle, artist, album, dur > 0 ? dur : (int?)null);
                     if (searchResult.Count == 0) return null;
                     Console.Error.WriteLine(string.Join(", ", searchResult));

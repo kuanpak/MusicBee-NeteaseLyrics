@@ -54,6 +54,9 @@ namespace MusicBeePlugin
         private static readonly Regex WhitespaceRegex = new Regex(@"\s+", RegexOptions.Compiled);
         // zero-width/invisible chars (U+200B etc.) appear in provider names and break equality
         private static readonly Regex InvisibleRegex = new Regex(@"[\u200B-\u200D\uFEFF\u00AD]", RegexOptions.Compiled);
+        // punctuation folds to space so "Ms. Icy" == "Ms.Icy" for song-identity comparisons
+        private static readonly Regex PunctuationRegex = new Regex(@"[\p{P}\p{S}]", RegexOptions.Compiled);
+
         /// <summary>Normalize a title: script-convert, strip qualifiers/feat/leading numbers, lowercase.</summary>
         public static string NormalizeTitle(string title)
         {
@@ -62,6 +65,7 @@ namespace MusicBeePlugin
             s = FeatRegex.Replace(s, " ");
             s = VersionSuffixRegex.Replace(s, "");
             s = LeadingNumberRegex.Replace(s, "");
+            s = PunctuationRegex.Replace(s, " ");
             s = WhitespaceRegex.Replace(s, " ").Trim();
             return s;
         }
