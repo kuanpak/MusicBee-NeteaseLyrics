@@ -1,0 +1,3 @@
+# Lyric body fallback: unsynced text beats nothing
+
+Some songs exist on QQ with lyrics only as unsynced prose — a metadata preamble (release time, credits) followed by plain text after a `Lyrics:` marker, no `[mm:ss]` tags (Kudos Lam - rainy season, 2026-08-28). We decided the lyric-body ladder mirrors the matcher's recall philosophy: any same-song candidate's synced body first (chosen song, then alternates), then the cleaned unsynced text of the best same-song body — never a different song. Cleaning strips the metadata preamble; the result is TC-converted like any lyric. A failed alternate fetch must never discard a usable body already in hand.

@@ -270,44 +270,53 @@ namespace MusicBeePlugin
 
                 var lyricResult = RequestLyric(id, song);
 
-                bool IsSynced(string body) => body != null && body.TrimStart().StartsWith("[");
+                bool IsSynced(LyricResult lr) => lr?.lrc?.lyric != null && lr.lrc.lyric.TrimStart().StartsWith("[");
 
-                // Fallback ladder:
-                //   1. chosen song's synced body
-                //   2. same-song alternate's synced body (other provider's copy)
-                //   3. cleaned unsynced text of the chosen song (only QQ prose bodies exist)
-                // Never a different song.
-                if (!IsSynced(lyricResult?.lrc?.lyric))
+                // Lyric body ladder (ADR-0004: unsynced beats nothing):
+                //   1. any same-song candidate's synced body   (chosen first, then alternates)
+                //   2. best unsynced text among same-song candidates (chosen first)
+                // Never a different song. A null alternate fetch never discards a
+                // usable result already in hand.
+                LyricResult bestUnsynced = null;
+                if (!IsSynced(lyricResult))
                 {
-                    if (searchResult.Count > 1)
+                    if (!string.IsNullOrEmpty(lyricResult?.lrc?.lyric))
+                        bestUnsynced = lyricResult; // chosen song's unsynced text is the floor
+
+                    for (var i = 1; i < searchResult.Count; i++)
                     {
-                        song = searchResult[1];
-                        id = song.id;
-                        Log.Debug("Trying second search result. Song Id: {id}, source: {source}", id, song.source);
-
-                        var secondLyricResult = RequestLyric(id, song);
-
-                        if (!IsSynced(secondLyricResult?.lrc?.lyric))
+                        var alt = searchResult[i];
+                        Log.Debug("Trying alternate #{i}. Song Id: {id}, source: {source}", i, alt.id, alt.source);
+                        var altResult = RequestLyric(alt.id, alt);
+                        if (IsSynced(altResult))
                         {
-                            Log.Warning("Second search result also failed to provide synced lyrics.");
-                            lyricResult = secondLyricResult; // may still hold unsynced text
+                            lyricResult = altResult;
+                            song = alt;
+                            bestUnsynced = null; // synced wins; discard the unsynced floor
+                            break;
                         }
-                        else
-                        {
-                            lyricResult = secondLyricResult;
-                        }
+                        if (bestUnsynced?.lrc?.lyric == null && !string.IsNullOrEmpty(altResult?.lrc?.lyric))
+                            bestUnsynced = altResult;
                     }
 
-                    if (!IsSynced(lyricResult?.lrc?.lyric))
+                    if (!IsSynced(lyricResult))
                     {
-                        var cleaned = CleanUnsyncedLyric(lyricResult?.lrc?.lyric);
-                        if (!string.IsNullOrEmpty(cleaned))
+                        if (bestUnsynced == null)
                         {
-                            Log.Information("Serving cleaned unsynced lyric for {id} (no synced body available).", id);
-                            return cleaned;
+                            Log.Warning("Lyric fetch failed: no synced body and no usable unsynced text for {title} / {artist}.", realTitle, artist);
+                            return null;
                         }
-                        Log.Warning("Lyric fetch failed: no synced body and no usable unsynced text.");
-                        return null;
+                        // Adjudicated: unsynced text beats nothing - but only when no
+                        // synced body exists anywhere among same-song candidates.
+                        if (synchronisedPreferred)
+                            Log.Information("Serving cleaned unsynced lyric for {id} (no synced body available).", song.id);
+                        var cleaned = CleanUnsyncedLyric(bestUnsynced.lrc.lyric);
+                        if (string.IsNullOrEmpty(cleaned))
+                        {
+                            Log.Warning("Unsynced body present but nothing usable after cleaning for {id}.", song.id);
+                            return null;
+                        }
+                        return _config.convertToTradChinese ? TraditionalChineseConverter.Convert(cleaned) : cleaned;
                     }
                 }
 
@@ -581,7 +590,7 @@ namespace MusicBeePlugin
         /// "Lyrics:" marker. Extract the lyric portion; collapse blank-run noise.
         /// Returns null when nothing usable remains.
         /// </summary>
-        private static string CleanUnsyncedLyric(string body)
+        public static string CleanUnsyncedLyric(string body)
         {
             if (string.IsNullOrEmpty(body)) return null;
             var text = body.Replace("\r\n", "\n");
@@ -590,7 +599,6 @@ namespace MusicBeePlugin
             var lines = text.Split('\n')
                 .Select(l => l.Trim())
                 .Where(l => l.Length > 0)
-                .Where(l => !l.StartsWith("《") || l.Contains("]") || text.IndexOf("Lyrics:") < 0) // drop title header when prose-only
                 .ToList();
             if (lines.Count == 0) return null;
             return string.Join("\r\n", lines);
