@@ -44,3 +44,23 @@ Converting traditional and simplified Chinese to one form before comparison. Doe
 
 **Cross-contamination**:
 One catalog id accepted for two different library songs. Matcher must never produce this.
+
+## Lyric body selection
+
+**Body**:
+A provider's lyric payload for a song: the main text plus optionally a translation track.
+
+**Synced body**:
+A body whose main text carries `[mm:ss]` time tags. Preferred over unsynced.
+
+**Unsynced text**:
+A body without time tags, often prose with a metadata preamble. Served only when no synced body exists among same-song candidates — beats nothing.
+
+**Translation track**:
+The provider's translated lyric (`tlyric`/`trans`), alignable by timestamp. Preferred present over absent.
+
+**Body selection order**:
+Synced > translation > QQ. Applied across all same-song candidates; QQ-first exploration makes provider ties deterministic.
+
+**Same-song alternate**:
+Another catalog entry (typically the other provider's copy) of the identical song. The only legitimate fallback target.

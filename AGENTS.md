@@ -28,8 +28,8 @@ flowchart LR
 3. **ID pinning** — a `Custom10` tag value like `netease=12345` (or a pasted URL, parsed by `TryParseNeteaseURL`) bypasses search entirely.
 4. **Search** — NetEase `GET music.163.com/api/search/get/` and QQ `POST u.y.qq.com/cgi-bin/musicu.fcg` (`Api/Music/QQMusicNativeApi.cs`), normalized to `SearchResultSong` tagged with `Sources.NetEase`/`Sources.QQ`.
 5. **Ranking** — `Matcher.BestMatch` (`QueryBestMatch` adapter in `NeteaseLyrics.cs`): exact tier (normalized title + artist-set equality), scored tier (artist-set Jaccard 0.35 + album JW 0.1 + core-title JW 0.55; margin rule vs distinct songs), duration gate (Δ≤5s when both known — `NowPlaying_GetDuration()` is ms, converted; unknown never vetoes), relaxed fallback. Title normalization strips bracket qualifiers, feat fragments, version suffixes (`- Instrumental`), leading numbers, zero-width chars; folds punctuation; converts script. Artist sets are order-insensitive with containment equivalence (`Sherman 潘靜文` = `潘静文`).
-6. **Lyric fetch** — NetEase `GET music.163.com/api/song/lyric?os=pc&id=...`; QQ `c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg` (jsonp wrapper stripped, Base64/UTF-8-decoded body).
-7. **Merge & return** — `LyricProcessor.InjectTranslation` folds `tlyric` (translation) into `lrc` by matching time labels (`" / "` separator, skips `//` placeholders, ordinal-sorted); optional SC→TC via `TraditionalChineseConverter.cs` (fixes ToolGood.Words 3.0.3.3 dictionary defects: `一个→一個` not `一箇`, zodiac `丑` never becomes `醜`); LRC string returned to MusicBee.
+6. **Lyric body selection** (ADR-0004) — every same-song candidate is fetched QQ-first and its body evaluated under the preference order **synced > translation > QQ** (early-exit on synced+translation; `IsBetterBody` compares translation presence). Unsynced text is the beats-nothing floor: served cleaned (`CleanUnsyncedLyric` strips QQ's metadata preamble at the `Lyrics:` marker) only when no synced body exists anywhere. Fetches: NetEase `GET music.163.com/api/song/lyric?os=pc&id=...&lv=-1&kv=-1&tv=-1`; QQ `c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg` (jsonp wrapper stripped, Base64/UTF-8-decoded; `-1901` = no lyric at source, `1101` = bad mid — logged with id).
+7. **Merge & return** — `LyricProcessor.InjectTranslation` folds `tlyric` (translation) into `lrc` by matching time labels (`" / "` separator, skips `//` placeholders, ordinal-sorted); optional SC→TC via `TraditionalChineseConverter.cs` (fixes ToolGood.Words 3.0.3.3 dictionary defects: `一个→一個` not `一箇`, zodiac `丑` never becomes `醜`); unsynced text is TC-converted too; LRC string returned to MusicBee.
 
 **Patterns to preserve:** all HTTP is synchronous `WebClient` (`System.Net.Http` is NOT referenced — keep it that way). All JSON is reflection-based Newtonsoft via `Utils/JsonUtils.cs` extensions (`ToEntity<T>`/`ToJson<T>`). Errors: catch/log at the `RetrieveLyrics` boundary, then rethrow.
 
@@ -66,7 +66,7 @@ copy bin\x86\Release\mb_NeteaseLyrics.dll "C:\Program Files (x86)\MusicBee\Plugi
 vstest.console.exe ..\NeteaseLyricsTests\bin\Debug\NeteaseLyricsTests.dll
 ```
 
-Runtime debugging: check `%APPDATA%\MusicBee\netease-*.log` (Serilog, Debug level, daily rolling).
+Runtime debugging: check `%APPDATA%\MusicBee\netease-*.log` (Serilog, Debug level, daily rolling). Id-complete trail per fetch: `QQ Song: id: …` (ingest) → `Library duration for gate: Ns` → `Similarity. Result=… {"id":…}` (per candidate; legacy format the corpus extractor parses) → `Match[exact|scored|relaxed|null] {id} …` (decision + tier) → `QQ RequestLyric {id}` / `NetEase RequestLyric:{id}` (fetch, with retcode on failure) → `Lyric body selected: {id} ({source}, …)` or `Serving cleaned unsynced lyric …`.
 
 ## Code Conventions & Common Patterns
 
