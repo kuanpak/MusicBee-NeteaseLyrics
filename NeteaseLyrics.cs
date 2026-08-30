@@ -268,56 +268,71 @@ namespace MusicBeePlugin
 
                 Log.Debug("Song Id: {id}, source: {source}", id, song.source);
 
-                var lyricResult = RequestLyric(id, song);
-
                 bool IsSynced(LyricResult lr) => lr?.lrc?.lyric != null && lr.lrc.lyric.TrimStart().StartsWith("[");
 
-                // Lyric body ladder (ADR-0004: unsynced beats nothing):
-                //   1. any same-song candidate's synced body   (chosen first, then alternates)
-                //   2. best unsynced text among same-song candidates (chosen first)
-                // Never a different song. A null alternate fetch never discards a
-                // usable result already in hand.
+                // Lyric body preference (adjudicated 2026-08-30, extends ADR-0004):
+                //   1. synced body over unsynced
+                //   2. translation available over not
+                //   3. QQ over NetEase
+                // Explore same-song candidates in preference order (QQ first);
+                // early-exit on the best achievable body: synced + translation.
+                // Unsynced text remains the beats-nothing floor.
+                LyricResult lyricResult = null; // final synced result (or null -> unsynced path)
                 LyricResult bestUnsynced = null;
-                if (!IsSynced(lyricResult))
+                SearchResultSong chosen = null;
+
+                // QQ-first so preference #3 is deterministic under score ties
+                var candidatesOrdered = searchResult
+                    .OrderByDescending(c => c.source == Sources.QQ)
+                    .ToList();
+
+                foreach (var cand in candidatesOrdered)
                 {
-                    if (!string.IsNullOrEmpty(lyricResult?.lrc?.lyric))
-                        bestUnsynced = lyricResult; // chosen song's unsynced text is the floor
+                    var res = RequestLyric(cand.id, cand);
+                    if (res?.lrc?.lyric == null) continue; // fetch failure; try next candidate
 
-                    for (var i = 1; i < searchResult.Count; i++)
+                    if (IsSynced(res))
                     {
-                        var alt = searchResult[i];
-                        Log.Debug("Trying alternate #{i}. Song Id: {id}, source: {source}", i, alt.id, alt.source);
-                        var altResult = RequestLyric(alt.id, alt);
-                        if (IsSynced(altResult))
+                        if (lyricResult == null || IsBetterBody(res, lyricResult))
                         {
-                            lyricResult = altResult;
-                            song = alt;
-                            bestUnsynced = null; // synced wins; discard the unsynced floor
-                            break;
+                            lyricResult = res;
+                            chosen = cand;
                         }
-                        if (bestUnsynced?.lrc?.lyric == null && !string.IsNullOrEmpty(altResult?.lrc?.lyric))
-                            bestUnsynced = altResult;
+                        if (!string.IsNullOrEmpty(res.tlyric?.lyric))
+                        {
+                            Log.Information("Lyric body selected: {id} ({source}, synced+translation) - best achievable.", cand.id, cand.source);
+                            break; // synced + translation cannot be beaten under the preference order
+                        }
                     }
+                    else if (bestUnsynced == null && !string.IsNullOrEmpty(res.lrc.lyric))
+                    {
+                        bestUnsynced = res; // unsynced floor
+                    }
+                }
 
-                    if (!IsSynced(lyricResult))
+                if (lyricResult != null)
+                {
+                    lyricResult = lyricResult;
+                    song = chosen;
+                    if (string.IsNullOrEmpty(lyricResult.tlyric?.lyric))
+                        Log.Information("Lyric body selected: {id} ({source}, synced, no translation found among candidates).", song.id, song.source);
+                }
+                else if (bestUnsynced != null)
+                {
+                    if (synchronisedPreferred)
+                        Log.Information("Serving cleaned unsynced lyric (no synced body available).");
+                    var cleaned = CleanUnsyncedLyric(bestUnsynced.lrc.lyric);
+                    if (string.IsNullOrEmpty(cleaned))
                     {
-                        if (bestUnsynced == null)
-                        {
-                            Log.Warning("Lyric fetch failed: no synced body and no usable unsynced text for {title} / {artist}.", realTitle, artist);
-                            return null;
-                        }
-                        // Adjudicated: unsynced text beats nothing - but only when no
-                        // synced body exists anywhere among same-song candidates.
-                        if (synchronisedPreferred)
-                            Log.Information("Serving cleaned unsynced lyric for {id} (no synced body available).", song.id);
-                        var cleaned = CleanUnsyncedLyric(bestUnsynced.lrc.lyric);
-                        if (string.IsNullOrEmpty(cleaned))
-                        {
-                            Log.Warning("Unsynced body present but nothing usable after cleaning for {id}.", song.id);
-                            return null;
-                        }
-                        return _config.convertToTradChinese ? TraditionalChineseConverter.Convert(cleaned) : cleaned;
+                        Log.Warning("Unsynced body present but nothing usable after cleaning.");
+                        return null;
                     }
+                    return _config.convertToTradChinese ? TraditionalChineseConverter.Convert(cleaned) : cleaned;
+                }
+                else
+                {
+                    Log.Warning("Lyric fetch failed: no body at all for {title} / {artist}.", realTitle, artist);
+                    return null;
                 }
 
                 if (_config.convertToTradChinese)
@@ -581,8 +596,23 @@ namespace MusicBeePlugin
                         lyric = string.IsNullOrEmpty(qqLyric.Trans) ? null : Encoding.UTF8.GetString(Convert.FromBase64String(qqLyric.Trans))
                     }
                 };
+
                 return lyricResult;
             }
+        }
+        /// <summary>
+        /// Lyric-body preference order (adjudicated 2026-08-30): sync beats unsynced,
+        /// translation beats none, QQ beats NetEase. Caller guarantees both bodies are
+        /// synced; this compares translation presence and source.
+        /// </summary>
+        public static bool IsBetterBody(LyricResult candidate, LyricResult incumbent)
+        {
+            bool candTrans = !string.IsNullOrEmpty(candidate?.tlyric?.lyric);
+            bool incTrans = !string.IsNullOrEmpty(incumbent?.tlyric?.lyric);
+            if (candTrans != incTrans) return candTrans;
+            // both same on translation; QQ wins ties (exploration order makes this a no-op
+            // except when a later NetEase fetch unexpectedly returns translation)
+            return false;
         }
 
         /// <summary>
