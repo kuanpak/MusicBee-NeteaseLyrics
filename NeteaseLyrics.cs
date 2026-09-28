@@ -352,9 +352,21 @@ namespace MusicBeePlugin
                 }
                 else if (bestUnsynced != null)
                 {
-                    if (synchronisedPreferred)
-                        Log.Information("Serving cleaned unsynced lyric (no synced body available).");
+                    // Primary tier has ONLY unsynced text. When the host prefers synced
+                    // lyrics, one fallback attempt is worth it: a synced lrclib/KuGou body
+                    // outranks unsynced primary text under the ADR-0004 preference order.
+                    // An unsynced fallback body never displaces the primary's own.
                     var cleaned = CleanUnsyncedLyric(bestUnsynced.lrc.lyric);
+                    if (synchronisedPreferred)
+                    {
+                        var fbSynced = QueryFallbackLyrics(rawTitle, rawArtist, dur, requireSynced: true);
+                        if (fbSynced != null)
+                        {
+                            Log.Information("Serving fallback synced lyric (primary offered unsynced only).");
+                            return FinishFallbackBody(fbSynced, synchronisedPreferred);
+                        }
+                        Log.Information("Serving cleaned unsynced lyric (no synced body available anywhere).");
+                    }
                     if (string.IsNullOrEmpty(cleaned))
                     {
                         Log.Warning("Unsynced body present but nothing usable after cleaning.");
@@ -502,9 +514,11 @@ namespace MusicBeePlugin
         /// or null. Candidates from each provider run through the same Matcher ladder
         /// as NetEase/QQ results; the ladder's exact tier (normalized title + artist
         /// set equality) tolerates duration divergence like the 271s-tag vs 294s-record
-        /// case documented in docs/synced-lyrics-source-research.md.
+        /// case documented in docs/synced-lyrics-source-research.md. In requireSynced
+        /// mode (primary tier served unsynced only) unsynced fallback bodies count as
+        /// misses and the miss-cache is not written.
         /// </summary>
-        private string QueryFallbackLyrics(string title, string artist, int? durationSeconds)
+        private string QueryFallbackLyrics(string title, string artist, int? durationSeconds, bool requireSynced = false)
         {
             var key = FallbackCacheKey(title, artist);
             lock (FallbackLock)
@@ -549,7 +563,7 @@ namespace MusicBeePlugin
                         body = record.syncedLyrics;
                         bodySource = "lrclib";
                     }
-                    else if (!string.IsNullOrEmpty(record.plainLyrics))
+                    else if (!requireSynced && !string.IsNullOrEmpty(record.plainLyrics))
                     {
                         body = record.plainLyrics;
                         bodySource = "lrclib";
@@ -580,14 +594,17 @@ namespace MusicBeePlugin
                         int ct;
                         var lrc = FallbackLyricApis.KugouDownloadLrc(cand.id, cand.accesskey, out ct);
                         if (ct == 1 && !string.IsNullOrEmpty(lrc)) { body = lrc; bodySource = "KuGou"; }
-                        else if (ct == 2 && !string.IsNullOrEmpty(lrc)) { body = lrc; bodySource = "KuGou"; unsynced = true; }
+                        else if (ct == 2 && !requireSynced && !string.IsNullOrEmpty(lrc)) { body = lrc; bodySource = "KuGou"; unsynced = true; }
                     }
                 }
             }
 
             if (body == null)
             {
-                lock (FallbackLock) { FallbackMissCache[key] = DateTime.UtcNow; }
+                // requireSynced misses must not poison the cache: an unsynced body
+                // may legitimately serve later at the all-empty exit.
+                if (!requireSynced)
+                    lock (FallbackLock) { FallbackMissCache[key] = DateTime.UtcNow; }
                 return null;
             }
 

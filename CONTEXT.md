@@ -24,7 +24,7 @@ The fallback pass, run only when the strict pass accepts nothing. Behaves like t
 _Avoid_: fallback pass, loose pass
 
 **Fallback tier**:
-The providers (lrclib, KuGou) consulted only when the primary NetEase+QQ search serves nothing: no acceptable match, or every same-song lyric body empty. Never consulted in parallel with the primary tier.
+The providers (lrclib, KuGou) consulted only when the primary NetEase+QQ search serves nothing: no acceptable match, every same-song lyric body empty, or unsynced text only when the host prefers synced lyrics (where only a synced fallback body is accepted). Never consulted in parallel with the primary tier.
 _Avoid_: secondary provider, backup source
 
 **Duration gate**:
