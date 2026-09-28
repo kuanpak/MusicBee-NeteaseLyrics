@@ -35,6 +35,9 @@ namespace MusicBeePlugin
         public bool convertToSCForSearching { get; set; } = false;
         public bool fallbackLrclib { get; set; } = true;
         public bool fallbackKugou { get; set; } = true;
+        public bool fallbackKuwo { get; set; } = true;
+        public bool fallbackMigu { get; set; } = true;
+        public bool fallbackLrcApi { get; set; } = false; // default-off: third-party instance, SPOF/legality gray (ADR-0006)
     }
 
     public partial class Plugin
@@ -47,7 +50,10 @@ namespace MusicBeePlugin
         private CheckBox _fuzzyCheckBox = null;
         private CheckBox _fallbackLrclibCheckBox = null;
         private CheckBox _fallbackKugouCheckBox = null;
-        private CheckBox _convertToTradCheckBox = null;
+        private CheckBox _fallbackKuwoCheckBox = null;
+        private CheckBox _fallbackMiguCheckBox = null;
+        private CheckBox _fallbackLrcApiCheckBox = null;
+                private CheckBox _convertToTradCheckBox = null;
         private CheckBox _convertToSCForSearchingCheckBox = null;
 
         private MusicBeeApiInterface _mbApiInterface;
@@ -161,6 +167,24 @@ namespace MusicBeePlugin
             _fallbackKugouCheckBox.Checked = _config.fallbackKugou;
             _fallbackKugouCheckBox.AutoSize = true;
             configPanel.Controls.Add(_fallbackKugouCheckBox);
+            _fallbackKuwoCheckBox = new CheckBox();
+            _fallbackKuwoCheckBox.Text = "Search KuWo when NetEase/QQ find nothing";
+            _fallbackKuwoCheckBox.Location = new Point(0, 200);
+            _fallbackKuwoCheckBox.Checked = _config.fallbackKuwo;
+            _fallbackKuwoCheckBox.AutoSize = true;
+            configPanel.Controls.Add(_fallbackKuwoCheckBox);
+            _fallbackMiguCheckBox = new CheckBox();
+            _fallbackMiguCheckBox.Text = "Search MiGu when NetEase/QQ find nothing";
+            _fallbackMiguCheckBox.Location = new Point(0, 230);
+            _fallbackMiguCheckBox.Checked = _config.fallbackMigu;
+            _fallbackMiguCheckBox.AutoSize = true;
+            configPanel.Controls.Add(_fallbackMiguCheckBox);
+            _fallbackLrcApiCheckBox = new CheckBox();
+            _fallbackLrcApiCheckBox.Text = "Search LrcAPI (Apple-TTML corpus, third-party)";
+            _fallbackLrcApiCheckBox.Location = new Point(0, 260);
+            _fallbackLrcApiCheckBox.Checked = _config.fallbackLrcApi;
+            _fallbackLrcApiCheckBox.AutoSize = true;
+            configPanel.Controls.Add(_fallbackLrcApiCheckBox);
             return false;
         }
 
@@ -178,6 +202,9 @@ namespace MusicBeePlugin
             _config.convertToSCForSearching = _convertToSCForSearchingCheckBox.Checked;
             _config.fallbackLrclib = _fallbackLrclibCheckBox.Checked;
             _config.fallbackKugou = _fallbackKugouCheckBox.Checked;
+            _config.fallbackKuwo = _fallbackKuwoCheckBox.Checked;
+            _config.fallbackMigu = _fallbackMiguCheckBox.Checked;
+            _config.fallbackLrcApi = _fallbackLrcApiCheckBox.Checked;
             SaveSettingsInternal();
         }
 
@@ -599,6 +626,85 @@ namespace MusicBeePlugin
                 }
             }
 
+
+            if (body == null && _config.fallbackKuwo)
+            {
+                var cands = FallbackLyricApis.KuwoSearch(BuildKugouKeyword(artist, title));
+                var songs = cands.Select(c => new SearchResultSong
+                {
+                    name = c.SONGNAME,
+                    id = 0,
+                    artists = SplitKugouSingers(c.ARTIST ?? "").Select(s => new SearchResultArtist { name = s }).ToList(),
+                    album = new SearchResultAlbum { name = c.ALBUM },
+                    durationSec = int.TryParse(c.DURATION, out var d) ? d : (int?)null,
+                    source = Sources.KuWo
+                }).ToList();
+                var kwBest = songs.Count > 0 ? Matcher.BestMatch(library, songs) : null;
+                if (kwBest != null)
+                {
+                    var idx = songs.IndexOf(kwBest);
+                    var cand = idx >= 0 ? cands[idx] : null;
+                    if (cand != null && !string.IsNullOrEmpty(cand.DC_TARGETID))
+                    {
+                        var lrc = FallbackLyricApis.KuwoLyric(cand.DC_TARGETID);
+                        if (!string.IsNullOrEmpty(lrc)) { body = lrc; bodySource = "KuWo"; }
+                    }
+                }
+            }
+
+            if (body == null && _config.fallbackMigu)
+            {
+                // MiGu punishes romanized artist + CJK title (returns western noise);
+                // query as {title} {CJK-artist} or title-only when artist is pure-ASCII.
+                var keyword = BuildMiguKeyword(artist, title);
+                var cands = FallbackLyricApis.MiguSearch(keyword);
+                var songs = cands.Where(c => !string.IsNullOrEmpty(c.lyricUrl)).Select(c => new SearchResultSong
+                {
+                    name = c.name,
+                    id = 0,
+                    artists = (c.singers ?? new List<FallbackLyricApis.MiguSinger>()).Select(s => new SearchResultArtist { name = s.name }).ToList(),
+                    album = new SearchResultAlbum { name = (c.albums ?? new List<FallbackLyricApis.MiguAlbum>()).FirstOrDefault()?.name },
+                    durationSec = c.duration > 0 ? c.duration / 1000 : (int?)null, // raw JSON is ms
+                    source = Sources.MiGu
+                }).ToList();
+                var mgBest = songs.Count > 0 ? Matcher.BestMatch(library, songs) : null;
+                if (mgBest != null)
+                {
+                    var idx = songs.IndexOf(mgBest);
+                    var cand = idx >= 0 ? cands[idx] : null;
+                    if (cand != null)
+                    {
+                        var lrc = FallbackLyricApis.MiguLyric(cand.lyricUrl);
+                        if (!string.IsNullOrEmpty(lrc)) { body = lrc; bodySource = "MiGu"; }
+                    }
+                }
+            }
+
+            if (body == null && _config.fallbackLrcApi)
+            {
+                // Fuzzy server-side matcher (demo: title=一杯 returns wrong RubberBand song);
+                // all candidates go through Matcher so the wrong-song leak is impossible.
+                var records = FallbackLyricApis.LrcApiSearch(title, artist);
+                var songs = records
+                    .Where(r => !string.IsNullOrEmpty(r.lrc))
+                    .Select(r => new SearchResultSong
+                    {
+                        name = r.title,
+                        id = long.TryParse(r.id, out var rid) ? rid : 0,
+                        artists = SplitKugouSingers(r.artist ?? "").Select(s => new SearchResultArtist { name = s }).ToList(),
+                        album = new SearchResultAlbum { name = r.album },
+                        durationSec = r.duration > 0 ? (int)r.duration : (int?)null,
+                        source = Sources.LrcApi
+                    }).ToList();
+                var hit = songs.Count > 0 ? Matcher.BestMatch(library, songs) : null;
+                if (hit != null)
+                {
+                    var record = records[songs.IndexOf(hit)];
+                    body = record.lrc;
+                    bodySource = "LrcAPI";
+                }
+            }
+
             if (body == null)
             {
                 Log.Information("Fallback tier found nothing{mode} for {title} / {artist}",
@@ -627,6 +733,15 @@ namespace MusicBeePlugin
         /// <summary>KuGou keyword: full artist list joined "、", then " - ", then title. Partial artists 404.</summary>
         public static string BuildKugouKeyword(string artist, string title)
         {
+            return artist.Trim() + " - " + title.Trim();
+        }
+
+        /// <summary>KuGou-style keyword builder for MiGu: <artist> - <title>. MiGu punishes romanized artist + CJK title (returns western noise) - drop the artist when it is pure-ASCII and the title is CJK so the same call yields a clean CJK-only result.</summary>
+        public static string BuildMiguKeyword(string artist, string title)
+        {
+            var hasCjk = !string.IsNullOrEmpty(title) && title.Any(c => c >= 0x3000);
+            var artistAscii = !string.IsNullOrEmpty(artist) && artist.All(c => c < 0x80);
+            if (hasCjk && artistAscii) return title.Trim();
             return artist.Trim() + " - " + title.Trim();
         }
 

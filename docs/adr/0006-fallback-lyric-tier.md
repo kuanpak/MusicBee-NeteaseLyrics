@@ -1,3 +1,7 @@
+## Update 2026-09-29: three additional fallback providers
+
+Added KuWo (酷我), MiGu (咪咕), and LrcAPI (api.lrc.cx) per docs/synced-lyrics-source-research.md §6. Ladder order: lrclib → KuGou → KuWo → MiGu → LrcAPI. KuWo + MiGu default on; LrcAPI default **off** (third-party public instance, SPOF + legally gray — self-host the OSS for clean use). All four run through the same `Matcher.BestMatch` ladder. KuWo: legacy `www.kuwo.cn/search/searchMusicBykeyWord` + `m.kuwo.cn/newh5/singles/songinfoandlrc` (the modern `/api/www/` family is token-gated — verified closed 2026-09-29). MiGu: `pd.musicapp.migu.cn/MIGUM2.0/v1.0/content/search_all.do` (okhttp UA, no signature, lyricUrl direct plain LRC). LrcAPI: `/api/lrcapi/lyrics/advance` (Apple-TTML-derived trad-Chinese corpus; fuzzy server-side matcher MUST be Matcher-gated — `title=一杯` returns a different RubberBand song). MiGu query shaping: drops romanized artist when title is CJK (server returns western noise otherwise).
+
 # Fallback lyric tier: lrclib and KuGou after serve-nothing
 
 ## Status

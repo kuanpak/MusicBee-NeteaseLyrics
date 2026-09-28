@@ -251,6 +251,182 @@ namespace MusicLyricApp.Api.Music
             public string content { get; set; }
         }
 
+        // ---- KuWo (酷我) — legacy open endpoints; /api/www family is token-gated ----
+
+        public class KuwoSong
+        {
+            public string SONGNAME { get; set; }
+            public string ARTIST { get; set; }
+            public string ALBUM { get; set; }
+            public string DC_TARGETID { get; set; }
+            public string DURATION { get; set; } // seconds, as string
+        }
+
+        private class KuwoSearchRoot
+        {
+            public List<KuwoSong> abslist { get; set; }
+        }
+
+        /// <summary>KuWo legacy kt-search (open, any UA; verified live 2026-09-29). DC_TARGETID = musicId for lyric fetch.</summary>
+        public static List<KuwoSong> KuwoSearch(string keyword)
+        {
+            var p = new Dictionary<string, string>
+            {
+                { "vipver", "1" }, { "client", "kt" }, { "ft", "music" }, { "cluster", "0" },
+                { "strategy", "2012" }, { "encoding", "utf8" }, { "rformat", "json" }, { "mobi", "1" },
+                { "issubtitle", "1" }, { "show_copyright_off", "1" }, { "pn", "0" }, { "rn", "20" },
+                { "all", keyword }
+            };
+            var url = "https://www.kuwo.cn/search/searchMusicBykeyWord?" +
+                      string.Join("&", p.Select(kv => kv.Key + "=" + Uri.EscapeDataString(kv.Value)));
+            Log.Debug("KuWo search: {keyword}", keyword);
+            var body = QueryValue(url, BaseNativeApi.Useragent);
+            var songs = (string.IsNullOrEmpty(body) ? null : TryDeserialize<KuwoSearchRoot>(body))?.abslist
+                        ?? new List<KuwoSong>();
+            Log.Debug("KuWo search: {count} song(s)", songs.Count);
+            return songs;
+        }
+
+        public class KuwoLrcLine
+        {
+            public string time { get; set; }      // decimal seconds, e.g. "26.3"
+            public string lineLyric { get; set; }
+        }
+
+        private class KuwoLrcRoot
+        {
+            public int status { get; set; }
+            public KuwoLrcData data { get; set; }
+        }
+
+        private class KuwoLrcData
+        {
+            public List<KuwoLrcLine> lrclist { get; set; }
+        }
+
+        /// <summary>KuWo lyric fetch: lrclist float-second strings → LRC. Empty/absent list = no lyric (like QQ -1901).</summary>
+        public static string KuwoLyric(string musicId)
+        {
+            var url = "https://m.kuwo.cn/newh5/singles/songinfoandlrc?musicId=" + Uri.EscapeDataString(musicId ?? "");
+            Log.Debug("KuWo lyric fetch: musicId={id}", musicId);
+            var body = QueryValue(url, BaseNativeApi.Useragent);
+            if (string.IsNullOrEmpty(body)) return null;
+            var root = TryDeserialize<KuwoLrcRoot>(body);
+            var list = root?.data?.lrclist;
+            if (list == null || list.Count == 0)
+            {
+                Log.Debug("KuWo lyric fetch {id}: no lrclist", musicId);
+                return null;
+            }
+            var sb = new StringBuilder();
+            foreach (var line in list)
+            {
+                double sec;
+                if (!double.TryParse(line.time, out sec)) continue;
+                var ms = (int)Math.Round(sec * 1000);
+                sb.Append('[').Append((ms / 60000).ToString("00")).Append(':')
+                  .Append(((ms % 60000) / 1000).ToString("00")).Append('.')
+                  .Append((ms % 1000).ToString("00")).Append(']')
+                  .Append(line.lineLyric ?? "").Append('\n');
+            }
+            return sb.Length == 0 ? null : sb.ToString();
+        }
+
+        // ---- MiGu (咪咕) — anonymous android-mimic endpoints, no signature ----
+
+        public class MiguSong
+        {
+            public string name { get; set; }
+            public List<MiguSinger> singers { get; set; }
+            public List<MiguAlbum> albums { get; set; }
+            public string copyrightId { get; set; }
+            public string lyricUrl { get; set; }
+            public int? duration { get; set; } // ms in raw JSON; null is common
+        }
+
+        public class MiguSinger
+        {
+            public string name { get; set; }
+        }
+
+
+        public class MiguAlbum
+        {
+            public string name { get; set; }
+        }
+
+        private class MiguSearchRoot
+        {
+            public MiguSongResult songResultData { get; set; }
+        }
+
+        private class MiguSongResult
+        {
+            public List<MiguSong> result { get; set; }
+        }
+
+        /// <summary>
+        /// MiGu search (pd.musicapp.migu.cn, okhttp UA; open, no signature — verified live 2026-09-29).
+        /// lyricUrl is a direct plain-LRC GET. Query shape trap: lead with CJK; romanized artist + CJK title returns western noise.
+        /// </summary>
+        public static List<MiguSong> MiguSearch(string keyword)
+        {
+            var p = new Dictionary<string, string>
+            {
+                { "ua", "Android_migu" }, { "version", "5.0.1" }, { "text", keyword },
+                { "pageNo", "1" }, { "pageSize", "30" }, { "searchSwitch", "{\"song\":1}" }
+            };
+            var url = "https://pd.musicapp.migu.cn/MIGUM2.0/v1.0/content/search_all.do?" +
+                      string.Join("&", p.Select(kv => kv.Key + "=" + Uri.EscapeDataString(kv.Value)));
+            Log.Debug("MiGu search: {keyword}", keyword);
+            var body = QueryValue(url, "okhttp/3.4.1");
+            var songs = (string.IsNullOrEmpty(body) ? null : TryDeserialize<MiguSearchRoot>(body))?.songResultData?.result
+                        ?? new List<MiguSong>();
+            Log.Debug("MiGu search: {count} song(s)", songs.Count);
+            return songs;
+        }
+
+        /// <summary>MiGu lyric download: plain-GET LRC from the search row's lyricUrl.</summary>
+        public static string MiguLyric(string lyricUrl)
+        {
+            if (string.IsNullOrEmpty(lyricUrl)) return null;
+            Log.Debug("MiGu lyric fetch: {url}", lyricUrl);
+            var body = QueryValue(lyricUrl, "okhttp/3.4.1");
+            if (string.IsNullOrEmpty(body)) return null;
+            return body.Contains("[") ? body : null; // HTML error page guard
+        }
+
+        // ---- LrcAPI (api.lrc.cx) — Apple-TTML-derived corpus, keyless but third-party ----
+
+        public class LrcApiSong
+        {
+            public string id { get; set; }
+            public string title { get; set; }
+            public string artist { get; set; }
+            public string album { get; set; }
+            public double duration { get; set; }
+            public string lrc { get; set; }
+        }
+
+        /// <summary>
+        /// LrcAPI advance search (verified live 2026-09-29). Fuzzy server-side matcher — MUST be
+        /// Matcher-gated client-side (title=一杯 returned a different RubberBand song). lrc is
+        /// ready-made LRC (Apple 3-digit ms labels).
+        /// </summary>
+        public static List<LrcApiSong> LrcApiSearch(string title, string artist)
+        {
+            var url = "https://api.lrc.cx/api/lrcapi/lyrics/advance?" +
+                      "title=" + Uri.EscapeDataString(title ?? "") +
+                      "&artist=" + Uri.EscapeDataString(artist ?? "");
+            Log.Debug("LrcAPI advance search: {title} / {artist}", title, artist);
+            var body = QueryValue(url, BaseNativeApi.Useragent);
+            var songs = string.IsNullOrEmpty(body)
+                ? new List<LrcApiSong>()
+                : TryDeserialize<List<LrcApiSong>>(body) ?? new List<LrcApiSong>();
+            Log.Debug("LrcAPI advance search: {count} result(s)", songs.Count);
+            return songs;
+        }
+
         private static T TryDeserialize<T>(string json) where T : class
         {
             try

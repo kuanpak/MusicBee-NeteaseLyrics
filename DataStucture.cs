@@ -11,7 +11,10 @@ namespace MusicBeePlugin
         NetEase,
         QQ,
         Lrclib,
-        KuGou
+        KuGou,
+        KuWo,
+        MiGu,
+        LrcApi
     }
 
     public class SearchResult
