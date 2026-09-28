@@ -119,3 +119,105 @@ Method: `GET /api/search?q=<title> <artist>`, UA `MusicBeeNeteaseLyricsResearch/
 - What lrclib's "background lyrics fetching service" ingests and whether missing Cantopop fills in over time (docs mention it; mechanism undocumented in the OSS server). [official, unresolved]
 - Whether KuGou `fmt=lrc` exists for every record that has `fmt=krc` (verified on one record; KRC-only songs untested at scale). [live, unresolved]
 - Musixmatch desktop-endpoint degradation: regional or permanent. [live, unresolved]
+
+---
+
+## 6. Additional Sources Survey: KuWo · MiGu · Taiwan/HK · International · Dead [compiled 2026-09-29]
+
+Scope: sources beyond the already-covered NetEase/QQ/lrclib/KuGou (§3) and the dismissed Musixmatch/Genius/Megalobiz/Deezer (§3 "Already integrated / dismissed"). Primary sources: reference-client source code (listen1, Meting JS, HisAtri/LrcApi, SolitudeKing/music-lib, lm041520/Comet, unm_engine_migu, prismriver-lyrics, spicetify, th-ch/youtube-music), official docs (KKBOX OpenAPI spec, Apple MusicKit, Spotify web-api), and live probes run 2026-09-29 from this repo's network (Schannel-class HTTP/1.1 stacks: curl + Python urllib). Same host constraints as §5: net48/C# 7.3, synchronous `WebClient`, no new NuGet deps, anonymous/keyless preferred; embedded credentials are ToS-disqualifying.
+
+### 6.0 Summary verdict table
+
+| Source | Synced? | Anonymous? | CJK coverage signal | WebClient-fit | Verdict |
+|---|---|---|---|---|---|
+| **KuWo** (酷我) | ✅ line LRC (`lrclist`) | ✅ legacy search + m-host lyric fetch | Mainstream SC Cantopop yes (富士山下, 陪着你走-卢冠廷, K歌之王), anchor tracks NO (一杯/想寫好的功課/911 absent) | ✅ plain GET+JSON, no sig/cookies | **Integrate** — cheapest remaining CJK source; anonymous chain verified end-to-end |
+| **MiGu** (咪咕) | ✅ plain LRC via `lyricUrl` | ✅ Android-mimic headers only | Mandopop broad (晴天, K歌之王 synced); SC bodies even for Cantopop; RubberBand catalog absent; CJK-only keywords work, EN+CJK query degraded | ✅ plain GET+JSON; lyric file is a bare GET | **Integrate after KuWo** — zero crypto, two-request chain, honest SC-only bodies |
+| **LrcAPI / api.lrc.cx** | ✅ LRC (from Apple TTML & others) | ✅ public instance keyless | **Traditional-Chinese Apple-synced lyrics** incl. 想寫好的功課 (trad) & 陪着你走; fuzzy matcher misses short titles (一杯 → wrong song) | ✅ plain GET, LRC text out | **Candidate (self-host consideration)** — public instance third-party/SPOF; only path to Apple's TTML corpus anonymously |
+| **KKBOX** | ✅ in app (synced karaoke) | ❌ client-id/secret OAuth | Best-in-class Cantopop | n/a (no public lyric endpoint) | **Dismiss** — FAQ: "May I obtain lyrics via KKBOX Open API? No. They are copyright-protected" |
+| **friDay 音乐 / MyMusic (TW)** | ✅ in app | ❌ no open API | TW/HK deep | n/a | **Dismiss** — no public API; hosts unreachable from this network |
+| **mojim 魔鏡歌詞網** | ❌ plain text only | was open | Was the TW/HK lyric bible | n/a | **Dead** — site closed 2024-07; domain now sinks to a private IP (192.168.1.2) |
+| **lrcgc 歌词千寻** | ✅ LRC files (historically) | was open | CN UGC LRC archive | n/a | **Degraded** — main site serves "站点升级中…马上回来！" error page; search subdomain answers "找不到" |
+| **265e.com** | ? | ? | ? | n/a | **Dead** — nginx 404 on root |
+| **xiaojiangclub 笑匠** | ✅ real LRC downloads | ✅ | **NetEase mirror only** — ids verified = NetEase song ids; WP search broken | ✅ plain GET | **Dismiss** — zero marginal coverage over NetEase; 301 to ad-spam on first hit |
+| **QianQian 千千/百度** | ✅ historically (TTL lrc) | ❌ appid+signature | CN | n/a | **Dismiss** — v1 API returns `errno 22001 签名错误:缺少appid参数`; `tingapi.taihe.com` NXDOMAIN |
+| **Xiami 虾米** | — | — | — | — | **Dead** — ceased service 2021-02-05 |
+| **Apple Music** | ✅ TTML (word-level) | ❌ | Anchors present incl. 一杯 (id 6800598942) | ❌ | **Dismiss (direct)** — MusicKit exposes `hasLyrics` only; content is JWT-gated amp-api |
+| **Spotify** | ✅ (Musixmatch-served) | ❌ | n/a | ❌ | **Dismiss** — color-lyrics needs OAuth bearer; dev platform refuses lyrics |
+| **YouTube Music** | ✅ in app | ❌ (gated) | n/a | ❌ | **Dismiss** — innertube `browse` MPLY lyrics → "Lyrics not available at this time" for all client contexts tried |
+| **Tidal** | ✅ in app | ❌ | n/a | n/a | **Dismiss** — no lyrics endpoint in official API or tidalapi |
+| **Deezer** | ❌ | — | — | — | **Dismiss** — no lyrics API (already noted §3) |
+
+### 6.1 KuWo (酷我) [live 2026-09-29]
+
+**Reference clients.** LDDC has **no KuWo module** — `LDDC/core/api/lyrics/` on `main` and every tag v0.5.0–v0.9.2 contains only `kg.py`/`ne.py`/`qm.py`/`lrclib.py`/`local.py`; `Source` enum: QM/KG/NE/LRCLIB/Local only. The task brief's premise (LDDC `kw.py`) is stale. Live recipes live in: listen1 (`js/provider/kuwo.js`), Meting JS (`src/providers/kuwo.js`, the PHP `providers/kuwo.php` era is gone — repo is JS now), and HisAtri/LrcApi (`mod/searchx/`). [source-code] https://github.com/listen1/listen1_chrome_extension/blob/master/js/provider/kuwo.js · https://github.com/metowolf/Meting/blob/master/src/providers/kuwo.js · https://github.com/chenmozhijin/LDDC (tree audit)
+
+| Endpoint | Status [live 2026-09-29] | Notes |
+|---|---|---|
+| `GET https://www.kuwo.cn/api/www/search/searchMusicBykeyWord` | ⛔ rejected | `"The request is illegal!"` for: no headers; Meting's hardcoded 2021 `kw_token=3E7JFQ7MRPL`+`csrf` pair; a *fresh* homepage `Hm_Iuvt_...` cookie + listen1 `Secret: h(token, name)` header; and csrf+Secret+cookie combos. The modern `/api/www/` family is effectively closed to anonymous clients. Note the homepage sets only `Hm_Iuvt_cdb524f42f23cer9b268564v7y735ewrq2324` — **no `kw_token` is issued to curl-class clients at all**. |
+| `GET https://www.kuwo.cn/search/searchMusicBykeyWord?...&all=<kw>` (listen1 legacy) | ✅ open, any UA | Old kt-search endpoint. Params `vipver=1&client=kt&ft=music&cluster=0&strategy=2012&encoding=utf8&rformat=json&mobi=1&issubtitle=1&show_copyright_off=1&pn={page-1}&rn=20&all={keyword}`. Response `abslist[]` with `SONGNAME/ARTIST/ALBUM/DC_TARGETID/ARTISTID/ALBUMID/DURATION` (sec). `http://search.kuwo.cn/r.s` (Meting-PHP-era) still answers too (single-quoted pseudo-JSON). [source-code + live] listen1 `kuwo.js` search case '0' |
+| `GET https://m.kuwo.cn/newh5/singles/songinfoandlrc?musicId={rid}` | ✅ open, UA-insensitive | Plain JSON `{status:200, data:{lrclist:[{time:"26.3", lineLyric:"…"}]}}` — **float seconds as strings; client joins into LRC** (listen1 `kw_get_lrc`). Works with empty UA over TLS. The brief's `singlesong_lyric` variant is dead (XHTML error page). [live + source-code] listen1 `kuwo.js` lyric() |
+| `m.kuwo.cn/newh5app/api/mobile/v1/...` | ⛔ | `"CSRF Token Not Found!"` — the newer mobile API family is gated. |
+| `mobi.kuwo.cn/mobi.s` | ⛔ | `f=websearch`/`f=lyric` variants → HTTP 404. |
+
+- **Translation behavior**: KuWo's `lrclist` interleaves original+translation on the same timestamps; listen1 ships translation-splitting commented out and returns `tlrc: ''` — treat the merged body as one LRC. [source-code]
+- **CJK probe [live]**: 晴天 周杰倫 → 6645 hits; 富士山下 → exact SC match; 陪著你走 (trad query) → auto-converts to 陪着你走 and surfaces 卢冠廷&刘天兰's original (id 1665207, lyric fetch → 26 synced SC lines) plus 林忆莲's cover. **All three Cantopop anchors are absent**: 一杯 RubberBand → no RubberBand entry; 想寫好的功課 → irrelevant western "Rubber Band" tracks; 911 陳奕迅 → not found. Same shape as lrclib: mainstream Cantopop covered, the long tail this repo misses is missing here too.
+- **C# port cost**: minimal — two GETs, no signature, no cookies, Newtonsoft DTOs for `abslist` (PascalCase-ish) and `lrclist`. `time` is a decimal-seconds string (`26.3`), formatted `[mm:ss.xx]` client-side. Map "no lrclist" to null like QQ `-1901`.
+
+### 6.2 MiGu (咪咕) [live 2026-09-29]
+
+**Reference clients.** LDDC has no MiGu either (same audit). Working recipes: HisAtri/LrcApi `mod/searchx/migu.py` (web `music.migu.cn/v3/api/...` — now 301-redirected to the SPA, dead), Comet `migu_client.py` (Android `pd.musicapp.migu.cn` — working), SolitudeKing/music-lib `migu/lyric.go` (`c.musicapp.migu.cn/MIGUM2.0/v1.0/content/resourceinfo.do` — working), unm_engine_migu (same search host). No signature is involved anywhere — the "android signature" fear is overstated for lyrics; the signed APIs are for *streaming URLs*. [source-code] https://github.com/HisAtri/LrcApi/blob/main/mod/searchx/migu.py · https://github.com/lm041520/Comet/blob/f480214e/api/app/core/music/migu_client.py · https://github.com/SolitudeKing/music-lib/blob/master/migu/lyric.go · https://docs.rs/unm_engine_migu
+
+| Endpoint | Status [live 2026-09-29] | Notes |
+|---|---|---|
+| `GET https://pd.musicapp.migu.cn/MIGUM2.0/v1.0/content/search_all.do?ua=Android_migu&version=5.0.1&text={kw}&pageNo=1&pageSize=30&searchSwitch={"song":1}` | ✅ open | Headers: `User-Agent: okhttp/3.4.1`, `channel: 0146951` (both optional-ish but sent by all clients). Response `songResultData.result[]` with `name`, `singers[].name`, `albums[].name`, `copyrightId`, `contentId`, `duration`, and **`lyricUrl` (direct .lrc)**. |
+| `GET {lyricUrl}` (`https://d.musicapp.migu.cn/data/oss/resource/...`) | ✅ open | Plain-GET **line-synced LRC** (CRLF; `[ti:]`-less bodies start straight at `[00:01.00]`). 404 on truncated URLs — take the field verbatim. |
+| `GET https://c.musicapp.migu.cn/MIGUM2.0/v1.0/content/resourceinfo.do?resourceId={contentId}&resourceType=2` | ✅ open | Returns `resource[0].lrcUrl` (+song/album metadata) — alternate route when search omitted `lyricUrl`. |
+| `music.migu.cn/v3/api/music/audioPlayer/getLyric` (LrcApi recipe) | ⛔ dead | 301 → SPA HTML. |
+
+- **No `mrc`/word-level anywhere reachable anonymously** — `lyricUrl` is always plain LRC; the word-timed `mrc` lives behind app-signed streaming-side APIs. Honest difficulty: *low*.
+- **CJK probe [live]**: 晴天 → synced LRC (SC body, `[00:29.45]故事的小黄花…`); K歌之王 陈奕迅 → synced; 陪着你走 (trad query auto-converted) → 卢冠廷 original + Live + covers with lyrics; 想寫好的功課 → no true match (好的/功课 noise); RubberBand's 一杯 absent. **Keyword-shape trap**: CJK-only keywords return clean results; **artist-in-English + title-in-CJK returns western artist noise** (RubberBand 一杯 → Charlie Worsham/The Trammps) — query as `{title} {artist-in-CJK}` or title-only, never leading with the romanized band name. `duration` is null on some rows — don't gate on it.
+- **C# port cost**: two GETs (search → lyricUrl), zero crypto. Bodies are **Simplified Chinese even for Cantopop** — run through the existing TC converter when configured. lyric `lyricUrl` on some rows points at `file-down` service URLs; treat non-200/HTML as no-lyric.
+
+### 6.3 LrcAPI (api.lrc.cx) — accidental Apple-TTML front door [live 2026-09-29]
+
+- **What it is**: HisAtri/LrcApi — a Flask aggregator built for StreamMusic; public instance at `api.lrc.cx` serves `/lyrics` (LRC text) and `/api/lrcapi/lyrics/advance` (JSON) **keylessly**. Docs: https://docs.lrc.cx/docs/APIv1/lyrics · source: https://github.com/HisAtri/LrcApi (`api/lyrics.py`, `mod/searchx/`). The advance response embeds **Apple Music TTML** (`lrc_ttml` with `itunes:timing="Line"`, `zh-Hant` bodies + embedded `zh-Hans` translations) and `lyric_path`s like `/v1/catalog/us/songs/1794451111/syllable-lyrics` — i.e. the unreachable-in-principle Apple lyric corpus, mirrored anonymously. [live + source-code]
+- **Verified deliverables [live]**: `GET /lyrics?title=晴天&artist=周杰伦` → line-synced **traditional-Chinese** LRC; `title=想寫好的功課&artist=RubberBand` → the full trad TTML-derived LRC this repo's anchor needs (id 1794451111); 陪着你走 RubberBand → 10 advance results, all with `lrc_ttml`, incl. the 卢冠廷 original.
+- **The catch — its matcher is fuzzy and can serve wrong-song lyrics**: `title=一杯&artist=RubberBand` returns 細街盃's lyrics (a different RubberBand song; the Apple catalog *does* have 一杯 as id 6800598942 in us/hk/tw storefronts, verified via the anonymous `itunes.apple.com/search` API — LrcAPI just can't be pointed at an id; `id`/`song_id` params are ignored). Any integration MUST run advance candidates through this repo's Matcher rather than trusting `/lyrics`' first fuzzy hit. `path=` param only reads co-located `.lrc` files on the *server's* disk (self-host mode) — irrelevant remotely.
+- **Posture**: public instance = third-party SPOF, no SLA, and legally gray (it re-serves licensed Apple lyrics). Self-hosting the OSS is the clean route but out of scope for a distributed plugin. **Verdict: strong coverage signal, conditional integration** — if the fallback tier wants Apple's trad-Chinese sync corpus without auth, this is the only anonymous door; treat as experimental, matcher-gated, config-gated default-off.
+
+### 6.4 Taiwan / HK
+
+- **KKBOX** — Open API (https://docs-en.kkbox.codes/, spec `openapi.yaml`) is OAuth2 client-credentials (`client_id`/`client_secret` → token). The spec's own FAQ: *"May I obtain lyrics via KKBOX Open API? No. They are copyright-protected as well."* A `lyrics` schema object (`lyricist`/`composer`/`full_text`) exists in components but **no endpoint references it** (search/tracks/charts/playlists/me only), and it would be unsynced text anyway. Dismiss: key-gated + no lyric content. [official]
+- **friDay 音乐 / MyMusic (TW)** — no public developer API documented anywhere; `music.friday.tw` and `mymusic.com.tw` don't even resolve from this network (DoH shows the friday host has no A record). Their lyrics are in-app only. Dismiss. [live + official absence]
+- **mojim 魔鏡歌詞網** — closed without notice 2024-07-02 (19-year-old site; news: TechNews/風傳媒/bnext). A "revival" drew warnings that it lacked songs by 灭火器/何韻詩 and was suspected fake/malware. Today `mojim.com` A-resolves (via Google DoH, from this network) to **192.168.1.2 — a private-address DNS sink**. Was plain-text lyrics only (never LRC). Dead; do not touch mirrors. [community + live]
+- **lrcgc 歌词千寻** — `www.lrcgc.com` serves a "站点升级中。。。马上回来！" error shell (site header says © 2012-2018, phpwind); `so.lrcgc.com` search answers "找不到和 陪着你走 相关的歌词" for a song that certainly exists in any real CN corpus. Historically served `.lrc` downloads. Degraded/abandoned — recheck occasionally, not integrable now. [live]
+- **265e.com** — nginx 404 on root. Dead. [live]
+- **xiaojiangclub 笑匠歌词库** — alive and serving real LRC: lyric pages `/lyrics/{id}.html`, downloads `/download/lyric/{id}/lrc.html?direct=1` → raw LRC (`[00:25.29]thank god…`, 47 lines verified). **But the numeric ids ARE NetEase song ids** — verified: page 20780772 = NetEase song 20780772 (Stomp/Young Buck, artist id 84841 matches `/singer/84841.html`), and its LRC body is byte-similar to NetEase's own `music.163.com/api/song/lyric` response. Site is a scraped NetEase mirror with a broken WordPress search (`?s=RubberBand` returns 诸葛亮/金月真美 junk). Marginal coverage = zero; also the first request 301s through an `a1-whatsapp.com` ad-spam redirector. Dismiss. [live]
+- **gaugaugau.com 搞搞歌詞網** — the Cantopop community's post-mojim successor (launched 2024-09 by the 搞搞搞 IG one-man band; focuses 70s-80s golden-era + modern Cantopop incl. non-mainstream labels). Plain-text with per-line annotations, **no sync, no API**; server currently refuses connections (38.28.129.44:443 refused). Watch, don't integrate. [community] https://www.andthen.hk/learn/96463-專訪搞搞歌詞網版主-你整緊乜歌詞網呀-gaugaugau/
+
+### 6.5 International
+
+- **Apple Music** — MusicKit/Apple Music API officially exposes only `Song.hasLyrics: Bool` ("A Boolean value that indicates whether the song has lyrics available in the catalog") — **no lyrics-content endpoint exists in the public API**. The content itself lives in the private `amp-api` (`api.music.apple.com/v1/catalog/{cc}/songs/{id}/syllable-lyrics`-style paths, visible in LrcAPI's `lyric_path` field) behind a JWT developer token + media-user token. LrcAPI proves the corpus is the CJK goldmine (trad-Chinese word-timed TTML incl. every anchor this repo misses) but the direct door is auth-gated; see §6.3 for the anonymous proxy. [official] https://developer.apple.com/documentation/musickit/song/haslyrics · [live]
+- **Spotify** — official Web API has no lyrics endpoint and staff explicitly declined (licensing burden, "wontfix" on the feature request). Unofficial `spclient.wg.spotify.com/color-lyrics/v2/track/{id}` (the current endpoint after `lyrics/v1/track/` died ~2024-06) requires an OAuth bearer token from a Spotify account; content is Musixmatch/synced-license-served. Dismiss: account-gated + ToS. [official + community + reverse-engineered] https://github.com/spotify/web-api/issues/967 · https://github.com/spicetify/cli/pull/3064
+- **YouTube Music** — the innertube chain (`search` → `next` → `browse` with ANDROID_MUSIC context for `timedLyricsModel`) is still the documented recipe (prismriver-lyrics `ytmusic.py`, th-ch/youtube-music uses an old iOS client), **but anonymous access now degrades at every step [live 2026-09-29]**: `search` with the Songs filter returns "No results" for both CJK and English queries (profiles-only without filter); and the lyrics `browse` (MPLY ids resolve fine) returns `musicMessageModel: "Lyrics not available at this time."` under WEB_REMIX, ANDROID_MUSIC, and IOS_MUSIC contexts alike. Third-party reports (pear-desktop #3199, inotia00/ReVanced_Extended #1160) corroborate gating. Dismiss. [source-code + live + community]
+- **Tidal** — no lyrics endpoint in the official OpenAPI; tidalapi (community) has none either. Dismiss. [official + source-code] https://tidalapi.netlify.app/api
+- **Deezer** — already dismissed §3: no lyrics API (syncedlyrics commented it out). Confirmed: `developers.deezer.com/api` mentions no lyric resource. [official + source-code]
+
+### 6.6 Dead / merged (one-liners so nobody re-researches)
+
+- **千千音乐 (QianQian, ex-百度音乐/千千静听)** — the brand/site `music.taihe.com` still serves a homepage, but its `/v1/search` API answers `errno 22001 "签名错误:缺少appid参数"` and the classic `tingapi.taihe.com` host is NXDOMAIN; the Meting `musicapi.taihe.com` recipe is likewise dead from this network. Not anonymously integrable. [live]
+- **虾米音乐 (Xiami)** — ceased music service 2021-02-05 (announced 2021-01-05; pivoted to B2B 音螺). Dead. [official news]
+
+### 6.7 Integration ranking for the fallback tier (ADR-0006 extension)
+
+1. **KuWo** — verified anonymous end-to-end (legacy `searchMusicBykeyWord` → `songinfoandlrc`), plain JSON, no crypto, mainstream Cantopop present. Lowest cost per unit coverage; run candidates through the existing Matcher ladder; `lrclist` absent → null.
+2. **MiGu** — verified anonymous (`pd.musicapp.migu.cn` search → `lyricUrl` plain LRC), zero crypto; SC bodies post-convert via TC converter; CJK-only query shaping required. Second-cheapest.
+3. **LrcAPI (api.lrc.cx or self-host)** — the only anonymous route to Apple's trad-Chinese synced corpus (rescues 想寫好的功課-style gaps); must be Matcher-gated (fuzzy wrong-song risk verified) and, if the public instance is used, config-gated default-off with an honest note about third-party SPOF/legality.
+4. Not recommended: KKBOX/friDay/MyMusic/Apple/Spotify/YT Music/Tidal (auth or gating), mojim/lrcgc/265e/xiaojiangclub/QianQian (dead, degraded, or zero marginal coverage).
+
+### 6.8 Open questions
+
+- Whether KuWo's `songinfoandlrc` ever returns word-level `kwlrc` for selected tracks (only `lrclist` observed; the mobile app's word-timed format wasn't reachable anonymously). [live, unresolved]
+- Whether MiGu `duration` (frequently `null` in search results) can be obtained reliably from `resourceinfo.do` for duration-gated matching. [live, unresolved]
+- LrcAPI's public-instance longevity and whether its Apple upstream path survives Apple rotating whatever unauthenticated path it scrapes. [live, unresolved]
+- Whether lrcgc ever comes back from "站点升级中" (its historical LRC archive would be a CJK UGC supplement). [live, unresolved]
