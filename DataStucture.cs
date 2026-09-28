@@ -9,7 +9,9 @@ namespace MusicBeePlugin
     public enum Sources
     {
         NetEase,
-        QQ
+        QQ,
+        Lrclib,
+        KuGou
     }
 
     public class SearchResult

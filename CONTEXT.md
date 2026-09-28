@@ -23,6 +23,10 @@ _Avoid_: exact pass, filtered pass
 The fallback pass, run only when the strict pass accepts nothing. Behaves like the legacy matcher except for a core-title floor (ADR-0005): candidates whose normalized core title is under 0.5 title similarity to the playing track are ineligible.
 _Avoid_: fallback pass, loose pass
 
+**Fallback tier**:
+The providers (lrclib, KuGou) consulted only when the primary NetEase+QQ search serves nothing: no acceptable match, or every same-song lyric body empty. Never consulted in parallel with the primary tier.
+_Avoid_: secondary provider, backup source
+
 **Duration gate**:
 The strict-pass tolerance check comparing playing-track duration to candidate duration.
 

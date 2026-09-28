@@ -33,6 +33,8 @@ namespace MusicBeePlugin
 
         public bool convertToTradChinese { get; set; } = false;
         public bool convertToSCForSearching { get; set; } = false;
+        public bool fallbackLrclib { get; set; } = true;
+        public bool fallbackKugou { get; set; } = true;
     }
 
     public partial class Plugin
@@ -43,6 +45,8 @@ namespace MusicBeePlugin
         private NeteaseConfig _config = new NeteaseConfig();
         private ComboBox _formatComboBox = null;
         private CheckBox _fuzzyCheckBox = null;
+        private CheckBox _fallbackLrclibCheckBox = null;
+        private CheckBox _fallbackKugouCheckBox = null;
         private CheckBox _convertToTradCheckBox = null;
         private CheckBox _convertToSCForSearchingCheckBox = null;
 
@@ -143,8 +147,20 @@ namespace MusicBeePlugin
             _convertToSCForSearchingCheckBox.Text = "Convert to Simplified Chinese for searching";
             _convertToSCForSearchingCheckBox.Location = new Point(0, 110);
             _convertToSCForSearchingCheckBox.Checked = _config.convertToSCForSearching;
-            _convertToTradCheckBox.AutoSize = true;
+            _convertToSCForSearchingCheckBox.AutoSize = true;
             configPanel.Controls.Add(_convertToSCForSearchingCheckBox);
+            _fallbackLrclibCheckBox = new CheckBox();
+            _fallbackLrclibCheckBox.Text = "Search lrclib.net when NetEase/QQ find nothing";
+            _fallbackLrclibCheckBox.Location = new Point(0, 140);
+            _fallbackLrclibCheckBox.Checked = _config.fallbackLrclib;
+            _fallbackLrclibCheckBox.AutoSize = true;
+            configPanel.Controls.Add(_fallbackLrclibCheckBox);
+            _fallbackKugouCheckBox = new CheckBox();
+            _fallbackKugouCheckBox.Text = "Search KuGou when NetEase/QQ find nothing";
+            _fallbackKugouCheckBox.Location = new Point(0, 170);
+            _fallbackKugouCheckBox.Checked = _config.fallbackKugou;
+            _fallbackKugouCheckBox.AutoSize = true;
+            configPanel.Controls.Add(_fallbackKugouCheckBox);
             return false;
         }
 
@@ -160,6 +176,8 @@ namespace MusicBeePlugin
             _config.fuzzy = _fuzzyCheckBox.Checked;
             _config.convertToTradChinese = _convertToTradCheckBox.Checked;
             _config.convertToSCForSearching = _convertToSCForSearchingCheckBox.Checked;
+            _config.fallbackLrclib = _fallbackLrclibCheckBox.Checked;
+            _config.fallbackKugou = _fallbackKugouCheckBox.Checked;
             SaveSettingsInternal();
         }
 
@@ -206,6 +224,14 @@ namespace MusicBeePlugin
 
             try
             {
+                // Fallback providers (lrclib/KuGou) query with RAW tags: lrclib does not
+                // fold script variants (simplified query for a trad-titled song → 0 hits)
+                // and KuGou auto-corrects trad→simp server-side. Capture before the
+                // SC-for-searching mutation below (ADR-0006).
+                var rawArtist = artist;
+                var rawTitle = trackTitle;
+                var rawAlbum = album;
+
                 if (_config.convertToSCForSearching)
                 {
                     artist = WordsHelper.ToSimplifiedChinese(artist);
@@ -237,18 +263,25 @@ namespace MusicBeePlugin
 
                 id = TryParseNeteaseURL(specifiedId);
 
+                int? dur = null; // seconds; set in the search branch, reused by the fallback exits
                 SearchResultSong song = null;
                 List<SearchResultSong> searchResult = new List<SearchResultSong>();
                 if (id == 0)
                 {
-                    var dur = _mbApiInterface.NowPlaying_GetDuration();
+                    var durMs = _mbApiInterface.NowPlaying_GetDuration();
                     // NowPlaying_GetDuration returns milliseconds; candidate durations
                     // are seconds. Values > 10000 are unambiguously ms (a >2.7h "seconds"
                     // reading is impossible for a track).
-                    if (dur > 10000) dur = dur / 1000;
+                    if (durMs > 10000) durMs = durMs / 1000;
+                    dur = durMs; // method-scope seconds for the fallback tier (both exits)
                     Log.Debug("Library duration for gate: {dur}s", dur);
-                    searchResult = QueryBestMatch(realTitle, artist, album, dur > 0 ? dur : (int?)null);
-                    if (searchResult.Count == 0) return null;
+                    searchResult = QueryBestMatch(realTitle, artist, album, dur);
+                    if (searchResult.Count == 0)
+                    {
+                        var fallbackBody = QueryFallbackLyrics(rawTitle, rawArtist, dur);
+                        if (fallbackBody == null) return null;
+                        return FinishFallbackBody(fallbackBody, synchronisedPreferred);
+                    }
                     Console.Error.WriteLine(string.Join(", ", searchResult));
                     song = searchResult.First();
                     id = searchResult.First().id;
@@ -331,8 +364,15 @@ namespace MusicBeePlugin
                 }
                 else
                 {
-                    Log.Warning("Lyric fetch failed: no body at all for {title} / {artist}.", realTitle, artist);
-                    return null;
+                    // All same-song bodies empty at NetEase+QQ (-1901 etc.): the last
+                    // serve-nothing state — consult the fallback tier (ADR-0006).
+                    var fallbackBody = QueryFallbackLyrics(rawTitle, rawArtist, dur);
+                    if (fallbackBody == null)
+                    {
+                        Log.Warning("Lyric fetch failed: no body at all for {title} / {artist}.", realTitle, artist);
+                        return null;
+                    }
+                    return FinishFallbackBody(fallbackBody, synchronisedPreferred);
                 }
 
                 if (_config.convertToTradChinese)
@@ -442,6 +482,154 @@ namespace MusicBeePlugin
             ranked.Remove(best);
             ranked.Insert(0, best);
             return ranked;
+        }
+
+        // ---- Fallback tier (ADR-0006): lrclib + KuGou, consulted only after the
+        // NetEase+QQ ladder serves nothing. Raw (unconverted) tags in; LRC body out. ----
+
+        private static readonly Dictionary<string, DateTime> FallbackMissCache = new Dictionary<string, DateTime>();
+        private static readonly object FallbackLock = new object();
+        private static readonly TimeSpan FallbackMissTtl = TimeSpan.FromMinutes(10);
+
+        private static string FallbackCacheKey(string title, string artist)
+        {
+            return (artist ?? "").Trim().ToLowerInvariant() + "|" + (title ?? "").Trim().ToLowerInvariant();
+        }
+
+        /// <summary>
+        /// Query lrclib then KuGou (both config-gated, both fallback-tier). Returns a
+        /// synced LRC body, an unsynced plain body (rendered via the ADR-0004 floor),
+        /// or null. Candidates from each provider run through the same Matcher ladder
+        /// as NetEase/QQ results; the ladder's exact tier (normalized title + artist
+        /// set equality) tolerates duration divergence like the 271s-tag vs 294s-record
+        /// case documented in docs/synced-lyrics-source-research.md.
+        /// </summary>
+        private string QueryFallbackLyrics(string title, string artist, int? durationSeconds)
+        {
+            var key = FallbackCacheKey(title, artist);
+            lock (FallbackLock)
+            {
+                DateTime missAt;
+                if (FallbackMissCache.TryGetValue(key, out missAt) && DateTime.UtcNow - missAt < FallbackMissTtl)
+                    return null; // recent negative result; don't re-probe within the session
+                FallbackMissCache.Remove(key);
+            }
+
+            var library = new TrackQuery(title, artist, null, durationSeconds);
+            string body = null;
+            string bodySource = null;
+            bool unsynced = false;
+
+            if (_config.fallbackLrclib)
+            {
+                // /api/get fast path (exact match, ±2s gate): correct when tags are clean;
+                // 404s on tag/record duration divergence — fall through to /api/search.
+                var direct = FallbackLyricApis.LrclibGet(title, artist, durationSeconds ?? 0);
+                var records = direct != null
+                    ? new List<FallbackLyricApis.LrclibRecord> { direct }
+                    : FallbackLyricApis.LrclibSearch(title, artist);
+                var songs = records
+                    .Where(r => !r.instrumental)
+                    .Select(r => new SearchResultSong
+                    {
+                        name = r.trackName,
+                        id = r.id,
+                        artists = SplitLrclibArtists(r.artistName).Select(a => new SearchResultArtist { name = a }).ToList(),
+                        album = new SearchResultAlbum { name = r.albumName },
+                        durationSec = r.duration > 0 ? (int)r.duration : (int?)null,
+                        source = Sources.Lrclib
+                    })
+                    .ToList();
+                var hit = songs.Count > 0 ? Matcher.BestMatch(library, songs) : null;
+                if (hit != null)
+                {
+                    var record = records[songs.IndexOf(hit)];
+                    if (!string.IsNullOrEmpty(record.syncedLyrics))
+                    {
+                        body = record.syncedLyrics;
+                        bodySource = "lrclib";
+                    }
+                    else if (!string.IsNullOrEmpty(record.plainLyrics))
+                    {
+                        body = record.plainLyrics;
+                        bodySource = "lrclib";
+                        unsynced = true;
+                    }
+                }
+            }
+
+            if (body == null && _config.fallbackKugou)
+            {
+                var keyword = BuildKugouKeyword(artist, title);
+                var cands = FallbackLyricApis.KugouLyricSearch(keyword, (durationSeconds ?? 0) * 1000);
+                var songs = cands.Select(c => new SearchResultSong
+                {
+                    name = c.song,
+                    id = 0, // lyric-download id/accesskey live on the parallel candidate list
+                    artists = SplitKugouSingers(c.singer).Select(s => new SearchResultArtist { name = s }).ToList(),
+                    durationSec = c.duration > 0 ? c.duration / 1000 : (int?)null,
+                    source = Sources.KuGou
+                }).ToList();
+                var kgBest = songs.Count > 0 ? Matcher.BestMatch(library, songs) : null;
+                if (kgBest != null)
+                {
+                    var idx = songs.IndexOf(kgBest);
+                    var cand = idx >= 0 ? cands[idx] : null;
+                    if (cand != null)
+                    {
+                        int ct;
+                        var lrc = FallbackLyricApis.KugouDownloadLrc(cand.id, cand.accesskey, out ct);
+                        if (ct == 1 && !string.IsNullOrEmpty(lrc)) { body = lrc; bodySource = "KuGou"; }
+                        else if (ct == 2 && !string.IsNullOrEmpty(lrc)) { body = lrc; bodySource = "KuGou"; unsynced = true; }
+                    }
+                }
+            }
+
+            if (body == null)
+            {
+                lock (FallbackLock) { FallbackMissCache[key] = DateTime.UtcNow; }
+                return null;
+            }
+
+            Log.Information("Fallback lyric served: {source} ({sync}) for {title} / {artist}",
+                bodySource, unsynced ? "unsynced" : "synced", title, artist);
+            return body;
+        }
+
+        /// <summary>lrclib candidates never carry multiple artists per record; split on the separators lrclib itself uses.</summary>
+        public static List<string> SplitLrclibArtists(string artistName)
+        {
+            return string.IsNullOrEmpty(artistName)
+                ? new List<string>()
+                : artistName.Split(new[] { "; ", ";", "、", "/", "," }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
+        }
+
+        /// <summary>KuGou keyword: full artist list joined "、", then " - ", then title. Partial artists 404.</summary>
+        public static string BuildKugouKeyword(string artist, string title)
+        {
+            return artist.Trim() + " - " + title.Trim();
+        }
+
+        public static List<string> SplitKugouSingers(string singer)
+        {
+            return string.IsNullOrEmpty(singer)
+                ? new List<string>()
+                : singer.Split(new[] { "/", "、", ";", ",", "，" }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
+        }
+
+        /// <summary>
+        /// Post-process a fallback body per ADR-0004 mapping: TC conversion when
+        /// configured; unsynced bodies are returned as plain text (MusicBee renders
+        /// them as static lyrics — no QQ-style preamble cleaning needed).
+        /// </summary>
+        private string FinishFallbackBody(string body, bool synchronisedPreferred)
+        {
+            if (string.IsNullOrEmpty(body)) return null;
+            if (_config.convertToTradChinese)
+                body = TraditionalChineseConverter.Convert(body);
+            return body;
         }
 
         /// <summary>
