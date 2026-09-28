@@ -601,6 +601,8 @@ namespace MusicBeePlugin
 
             if (body == null)
             {
+                Log.Information("Fallback tier found nothing{mode} for {title} / {artist}",
+                    requireSynced ? " (synced only)" : "", title, artist);
                 // requireSynced misses must not poison the cache: an unsynced body
                 // may legitimately serve later at the all-empty exit.
                 if (!requireSynced)

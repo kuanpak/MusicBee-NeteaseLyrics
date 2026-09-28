@@ -66,7 +66,7 @@ copy bin\x86\Release\mb_NeteaseLyrics.dll "C:\Program Files (x86)\MusicBee\Plugi
 vstest.console.exe ..\NeteaseLyricsTests\bin\Debug\NeteaseLyricsTests.dll
 ```
 
-Runtime debugging: check `%APPDATA%\MusicBee\netease-*.log` (Serilog, Debug level, daily rolling). Id-complete trail per fetch: `QQ Song: id: …` (ingest) → `Library duration for gate: Ns` → `Similarity. Result=… {"id":…}` (per candidate; legacy format the corpus extractor parses) → `Match[exact|scored|relaxed|null] {id} …` (decision + tier) → `QQ RequestLyric {id}` / `NetEase RequestLyric:{id}` (fetch, with retcode on failure) → `Lyric body selected: {id} ({source}, …)` or `Serving cleaned unsynced lyric …`.
+Runtime debugging: check `%APPDATA%\MusicBee\netease-*.log` (Serilog, Debug level, daily rolling). Id-complete trail per fetch: `QQ Song: id: …` (ingest) → `Library duration for gate: Ns` → `Similarity. Result=… {"id":…}` (per candidate; legacy format the corpus extractor parses) → `Match[exact|scored|relaxed|null] {id} …` (decision + tier) → `lrclib GET /api/get|/api/search: …` + `KuGou lyric search: …` + `KuGou download: id=… contenttype=…` (fallback tier per-call, Debug) → `Fallback tier found nothing…` / `Fallback lyric served: {source} ({sync|unsynced}) …` (fallback outcome) → `QQ RequestLyric {id}` / `NetEase RequestLyric:{id}` (fetch, with retcode on failure) → `Lyric body selected: {id} ({source}, …)` or `Serving cleaned unsynced lyric …` or `Serving fallback synced lyric (primary offered unsynced only)`.
 
 ## Code Conventions & Common Patterns
 

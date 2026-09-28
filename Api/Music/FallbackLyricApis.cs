@@ -116,8 +116,16 @@ namespace MusicLyricApp.Api.Music
                       "track_name=" + Uri.EscapeDataString(trackName ?? "") +
                       "&artist_name=" + Uri.EscapeDataString(artistName ?? "") +
                       "&duration=" + durationSeconds;
+            Log.Debug("lrclib GET /api/get: {track} / {artist} ({dur}s)", trackName, artistName, durationSeconds);
             var body = QueryValue(url, LrclibUa);
-            return string.IsNullOrEmpty(body) ? null : TryDeserialize<LrclibRecord>(body);
+            if (string.IsNullOrEmpty(body))
+            {
+                Log.Debug("lrclib /api/get: no record (404/miss)");
+                return null;
+            }
+            var rec = TryDeserialize<LrclibRecord>(body);
+            Log.Debug("lrclib /api/get: hit id={id} dur={dur} synced={synced}", rec?.id, rec?.duration, rec != null && rec.syncedLyrics != null);
+            return rec;
         }
 
         /// <summary>GET /api/search — Tantivy full-text, max 20 results, no pagination.</summary>
@@ -126,9 +134,13 @@ namespace MusicLyricApp.Api.Music
             var url = "https://lrclib.net/api/search?" +
                       "track_name=" + Uri.EscapeDataString(trackName ?? "") +
                       "&artist_name=" + Uri.EscapeDataString(artistName ?? "");
+            Log.Debug("lrclib GET /api/search: {track} / {artist}", trackName, artistName);
             var body = QueryValue(url, LrclibUa);
-            if (string.IsNullOrEmpty(body)) return new List<LrclibRecord>();
-            return TryDeserialize<List<LrclibRecord>>(body) ?? new List<LrclibRecord>();
+            var records = string.IsNullOrEmpty(body)
+                ? new List<LrclibRecord>()
+                : TryDeserialize<List<LrclibRecord>>(body) ?? new List<LrclibRecord>();
+            Log.Debug("lrclib /api/search: {count} record(s)", records.Count);
+            return records;
         }
 
         // ---- KuGou ----
@@ -172,10 +184,20 @@ namespace MusicLyricApp.Api.Music
             };
             p["signature"] = KugouSignature(p);
             var url = "https://lyrics.kugou.com/v1/search?" + string.Join("&", p.Select(kv => kv.Key + "=" + Uri.EscapeDataString(kv.Value)));
+            Log.Debug("KuGou lyric search: keyword={keyword}, duration={dur}ms", keyword, durationMs);
             var body = QueryValue(url, KugouUA);
-            if (string.IsNullOrEmpty(body)) return new List<KugouCandidate>();
+            if (string.IsNullOrEmpty(body))
+            {
+                Log.Debug("KuGou lyric search: empty body (bad signature or endpoint change)");
+                return new List<KugouCandidate>();
+            }
             var root = TryDeserialize<KugouSearchRoot>(body);
-            if (root == null || root.status != 200) return new List<KugouCandidate>();
+            if (root == null || root.status != 200)
+            {
+                Log.Debug("KuGou lyric search: status={status} (404 = provider no-lyrics)", root?.status);
+                return new List<KugouCandidate>();
+            }
+            Log.Debug("KuGou lyric search: {count} candidate(s)", (root.candidates ?? new List<KugouCandidate>()).Count);
             return root.candidates ?? new List<KugouCandidate>();
         }
 
@@ -195,11 +217,21 @@ namespace MusicLyricApp.Api.Music
             var url = "http://lyrics.kugou.com/download?accesskey=" + Uri.EscapeDataString(accesskey ?? "") +
                       "&id=" + Uri.EscapeDataString(id ?? "") +
                       "&fmt=lrc&client=mobi&charset=utf8&ver=1";
+            Log.Debug("KuGou download: id={id}, fmt=lrc", id);
             var body = QueryValue(url, KugouUA);
-            if (string.IsNullOrEmpty(body)) return null;
+            if (string.IsNullOrEmpty(body))
+            {
+                Log.Debug("KuGou download {id}: empty body", id);
+                return null;
+            }
             var root = TryDeserialize<KugouDownloadRoot>(body);
-            if (root == null || root.status != 200 || string.IsNullOrEmpty(root.content)) return null;
+            if (root == null || root.status != 200 || string.IsNullOrEmpty(root.content))
+            {
+                Log.Debug("KuGou download {id}: status={status}, no content", id, root?.status);
+                return null;
+            }
             contentType = root.contenttype;
+            Log.Debug("KuGou download {id}: contenttype={ct}", id, contentType);
             try
             {
                 var decoded = Encoding.UTF8.GetString(Convert.FromBase64String(root.content));
