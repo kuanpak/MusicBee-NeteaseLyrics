@@ -20,7 +20,7 @@ The first matching pass: text score above threshold AND duration within toleranc
 _Avoid_: exact pass, filtered pass
 
 **Relaxed pass**:
-The fallback pass, run only when the strict pass accepts nothing. Behaves like the legacy matcher.
+The fallback pass, run only when the strict pass accepts nothing. Behaves like the legacy matcher except for a core-title floor (ADR-0005): candidates whose normalized core title is under 0.5 title similarity to the playing track are ineligible.
 _Avoid_: fallback pass, loose pass
 
 **Duration gate**:

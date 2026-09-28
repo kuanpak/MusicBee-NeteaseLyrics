@@ -41,6 +41,11 @@ namespace MusicBeePlugin
         private const double ScoreThreshold = 0.7;
         private const double MarginThreshold = 0.05;
         private const int DurationToleranceSeconds = 5;
+        // Relaxed-pass core-title floor (ADR-0005): an unrelated title must not ride a
+        // perfect artist score into the relaxed win. 2026-09-28 incident sat at 0.456
+        // (爱的痛别式 vs 想写好的功课); the nearest legit same-family variant in the
+        // 2026-08 corpus (悲伤/哀伤 siblings) is 0.924 — 0.5 splits them with margin.
+        private const double RelaxedTitleFloor = 0.5;
 
         // ---- normalization ----
 
@@ -229,9 +234,15 @@ namespace MusicBeePlugin
                 }
             }
 
-            // ---- relaxed pass (today's behavior; thin margin -> null, no coin flips) ----
+            // ---- relaxed pass (legacy recall; ADR-0005 core-title floor; thin margin -> null) ----
             var relaxed = candidates
-                .Select(c => new { Song = c, Score = Score(library, c) })
+                .Select(c => new
+                {
+                    Song = c,
+                    Score = Score(library, c), // logs the per-candidate Similarity trace for every candidate
+                    TitleScore = Jw.Similarity(NormalizeTitle(c.name), NormalizeTitle(library.Title))
+                })
+                .Where(x => x.TitleScore >= RelaxedTitleFloor)
                 .OrderByDescending(x => x.Score)
                 .ToList();
             if (relaxed.Count == 0) return null;
