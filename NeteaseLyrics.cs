@@ -38,6 +38,7 @@ namespace MusicBeePlugin
         public bool fallbackKuwo { get; set; } = true;
         public bool fallbackMigu { get; set; } = true;
         public bool fallbackLrcApi { get; set; } = false; // default-off: third-party instance, SPOF/legality gray (ADR-0006)
+        public bool embedArtwork { get; set; } = false; // default-off: rewrites media files (ADR-0007)
     }
 
     public partial class Plugin
@@ -53,7 +54,8 @@ namespace MusicBeePlugin
         private CheckBox _fallbackKuwoCheckBox = null;
         private CheckBox _fallbackMiguCheckBox = null;
         private CheckBox _fallbackLrcApiCheckBox = null;
-                private CheckBox _convertToTradCheckBox = null;
+        private CheckBox _embedArtworkCheckBox = null;
+        private CheckBox _convertToTradCheckBox = null;
         private CheckBox _convertToSCForSearchingCheckBox = null;
 
         private MusicBeeApiInterface _mbApiInterface;
@@ -79,8 +81,8 @@ namespace MusicBeePlugin
             _about.Revision = short.Parse(versions[2]);
             _about.MinInterfaceVersion = MinInterfaceVersion;
             _about.MinApiRevision = MinApiRevision;
-            _about.ReceiveNotifications = ReceiveNotificationFlags.DownloadEvents;
-            _about.ConfigurationPanelHeight = 150;   // height in pixels that musicbee should reserve in a panel for config settings. When set, a handle to an empty panel will be passed to the Configure function
+            _about.ReceiveNotifications = (ReceiveNotificationFlags.DownloadEvents | ReceiveNotificationFlags.PlayerEvents);
+            _about.ConfigurationPanelHeight = 340;   // height in pixels that musicbee should reserve in a panel for config settings. When set, a handle to an empty panel will be passed to the Configure function. 9 rows: combo(0) + 8 checkboxes at 50..290 + ~30px checkbox height + DPI headroom
 
             Log.Logger = new LoggerConfiguration()
                                 .MinimumLevel.Debug()
@@ -185,6 +187,12 @@ namespace MusicBeePlugin
             _fallbackLrcApiCheckBox.Checked = _config.fallbackLrcApi;
             _fallbackLrcApiCheckBox.AutoSize = true;
             configPanel.Controls.Add(_fallbackLrcApiCheckBox);
+            _embedArtworkCheckBox = new CheckBox();
+            _embedArtworkCheckBox.Text = "Embed missing album artwork (rewrites the file)";
+            _embedArtworkCheckBox.Location = new Point(0, 290);
+            _embedArtworkCheckBox.Checked = _config.embedArtwork;
+            _embedArtworkCheckBox.AutoSize = true;
+            configPanel.Controls.Add(_embedArtworkCheckBox);
             return false;
         }
 
@@ -205,6 +213,7 @@ namespace MusicBeePlugin
             _config.fallbackKuwo = _fallbackKuwoCheckBox.Checked;
             _config.fallbackMigu = _fallbackMiguCheckBox.Checked;
             _config.fallbackLrcApi = _fallbackLrcApiCheckBox.Checked;
+            _config.embedArtwork = _embedArtworkCheckBox.Checked;
             SaveSettingsInternal();
         }
 
@@ -1009,6 +1018,8 @@ namespace MusicBeePlugin
         }
         public void ReceiveNotification(string sourceFileUrl, NotificationType type)
         {
+            if (type == NotificationType.TrackChanged)
+                OnTrackChangedForArtwork(sourceFileUrl);
         }
     }
 }

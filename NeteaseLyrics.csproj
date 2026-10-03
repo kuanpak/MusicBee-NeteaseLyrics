@@ -84,6 +84,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ArtworkBackfill.cs" />
     <Compile Include="Api\Music\BaseNativeApi.cs" />
     <Compile Include="Api\Music\FallbackLyricApis.cs" />
     <Compile Include="Api\Music\QQMusicNativeApi.cs" />

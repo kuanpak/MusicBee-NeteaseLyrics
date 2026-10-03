@@ -1,6 +1,6 @@
 # Netease Lyrics Plugin
 
-MusicBee lyrics-retrieval plugin. This glossary pins the matching domain: how a playing track is matched to a catalog song so its lyrics can be fetched.
+MusicBee lyrics-retrieval plugin. This glossary pins the matching domain: how a playing track is matched to a catalog song so its lyrics can be fetched — and, since ADR-0007, how a missing album cover is resolved and embedded using the same matching.
 
 ## Language
 
@@ -68,3 +68,20 @@ Synced > translation > QQ. Applied across all same-song candidates; QQ-first exp
 
 **Same-song alternate**:
 Another catalog entry (typically the other provider's copy) of the identical song. The only legitimate fallback target.
+
+## Artwork backfill (ADR-0007)
+
+**Backfill**:
+Embedding the matched song's album cover into a track that has no artwork, triggered on `TrackChanged` when the user opts in (`embedArtwork`).
+
+**Probe**:
+The `Library_GetArtworkEx` call that decides whether art exists. Checks actual picture bytes, not just the reported location: an `EmbedInFile` claim with no bytes is a **phantom record** (a staged write MusicBee lost to a restart) and counts as missing.
+
+**Embed**:
+`Library_SetArtworkEx` writes the cover bytes; `Library_CommitTagsToFile` forces the physical flush (MusicBee otherwise stages it). The picture lands inside the file (ID3v2 APIC / FLAC picture block).
+
+**Cover source**:
+QQ `GetSong → Album.Pmid/Mid → y.gtimg.cn T002R800x800M000` or NetEase `song/detail → album.picUrl ?param=800y800`. 800×800 JPEG (~0.1-0.3 MB) per embed.
+
+**Miss cache**:
+10-minute session cache of artist|title lookups that found no cover, so unmatched tracks don't re-probe every play. Transient network errors are not cached.
