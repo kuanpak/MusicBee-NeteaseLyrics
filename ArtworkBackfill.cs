@@ -26,7 +26,6 @@ namespace MusicBeePlugin
         private static readonly TimeSpan ArtworkMissTtl = TimeSpan.FromMinutes(10);
         private static readonly HashSet<string> ArtworkInFlight = new HashSet<string>();
 
-        private string _artworkTargetUrl; // most recent TrackChanged file URL; guarded by ArtworkBackfillLock
 
         /// <summary>
         /// TrackChanged entry point (called from ReceiveNotification). Probes existing
@@ -63,26 +62,28 @@ namespace MusicBeePlugin
                 Log.Debug("Artwork probe: phantom embedded record (no picture data) for {file} - re-embedding", sourceFileUrl);
             else
                 Log.Debug("Artwork probe: no art for {file} - queueing backfill", sourceFileUrl);
-            var url = sourceFileUrl;
-            ThreadPool.QueueUserWorkItem(_ => ArtworkBackfillWorker(url));
+
+            // Capture tags NOW, synchronously: NowPlaying_* is only guaranteed to
+            // describe this track during the TrackChanged callback. Reading them on
+            // the worker thread races a subsequent TrackChanged (wrong tags -> wrong
+            // art) and previously forced a "supersede" guard that silently skipped
+            // any track played after a different one (2026-10-13 incident:
+            // 初戀無限 Touch matched exact but never embedded).
+            var tags = GetNowPlayingTagsForArtwork(sourceFileUrl);
+            if (tags == null)
+            {
+                Log.Debug("Artwork backfill: no readable tags for {file}", sourceFileUrl);
+                return;
+            }
+            ThreadPool.QueueUserWorkItem(_ => ArtworkBackfillWorker(sourceFileUrl, tags.Value));
         }
 
-        private void ArtworkBackfillWorker(string sourceFileUrl)
+        private void ArtworkBackfillWorker(string sourceFileUrl, NowPlayingTags tags)
         {
-            lock (ArtworkBackfillLock)
-            {
-                // Superseded by a newer TrackChanged: a queued worker must not stamp art
-                // for a stale track onto the new one (NowPlaying_* reads the NEW track).
-                if (_artworkTargetUrl != null && _artworkTargetUrl != sourceFileUrl) return;
-                _artworkTargetUrl = sourceFileUrl;
-                if (!ArtworkInFlight.Add(sourceFileUrl)) return; // single-flight
-            }
+            if (!ArtworkInFlight.Add(sourceFileUrl)) return; // single-flight
             try
             {
-                var tags = GetNowPlayingTagsForArtwork(sourceFileUrl);
-                if (tags == null) return;
-
-                var key = ArtworkCacheKey(tags.Value.Artist, tags.Value.Title);
+                var key = ArtworkCacheKey(tags.Artist, tags.Title);
                 lock (ArtworkBackfillLock)
                 {
                     DateTime missAt;
@@ -90,6 +91,7 @@ namespace MusicBeePlugin
                         return; // recent negative result; skip the search again
                     ArtworkMissCache.Remove(key);
                 }
+
 
                 byte[] cover = null;
                 string coverSource = null;
@@ -108,7 +110,7 @@ namespace MusicBeePlugin
                     // 2) Matcher ladder over the same combined NetEase+QQ search
                     if (cover == null)
                     {
-                        var results = QueryBestMatch(tags.Value.Title, tags.Value.Artist, tags.Value.Album, tags.Value.DurationSec);
+                        var results = QueryBestMatch(tags.Title, tags.Artist, tags.Album, tags.DurationSec);
                         if (results.Count == 0)
                         {
                             RecordArtworkMiss(key);
@@ -146,7 +148,7 @@ namespace MusicBeePlugin
                 {
                     RecordArtworkMiss(key);
                     Log.Information("Artwork backfill found nothing for {title} / {artist}",
-                        tags.Value.Title, tags.Value.Artist);
+                        tags.Title, tags.Artist);
                     return;
                 }
 
