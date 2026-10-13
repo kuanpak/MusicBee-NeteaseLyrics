@@ -8,6 +8,7 @@ Investigated 2026-10-13 (23:30–23:45 CST) after `DoSearchForQQMusicLite` — t
 
 What survives scrutiny:
 - The intermittency is real and bidirectional — the plugin's exact stack passes *sometimes* (2/37 requests 2026-10-13 evening; those windows produced full 20-song results). Waiting/retrying within the plugin is therefore the only lever that demonstrably works.
+- **HTTP/2 does NOT lift the gate** (verified in-plugin 23:58:46): `HttpClient` + `WinHttpHandler` with `Version=2.0` negotiated **h2 successfully** (`proto=2.0`, HTTP 200) on both `shu6` and `u` — and QQ still answered `req_1.code 500003/860100001` on both. HTTP version is not the scored dimension; LDDC's survival must come from its OpenSSL-class TLS ClientHello (or its request cadence), not h2.
 - **Host rotation (`shu6 → u → u6`) on `2001`/`500003`/empty is worth adopting anyway**: it costs one loop, and any future host-policy divergence gets picked up automatically. Just don't expect it to fix tonight's window — both edges gated simultaneously at 23:46.
 - **`client_search_cp` is now HTTP 500** (regression vs 2026-08-28 — do not adopt); `smartbox_new` still answers `code:0` but is suggest-shaped (≤10 items, no album info); Desktop search stays dead on every host/stack tested; LDDC session handshake and every comm/param/UA/cookie variant do not lift the gate on `u`.
 - NetEase + the five-source lyric fallback already absorb QQ-search outages (proven live: 初戀無限 Touch and 戒糖失敗 both embedded covers and served lyrics via NetEase while QQ 2001'd; 不在場 needed the new iTunes artwork tier).
