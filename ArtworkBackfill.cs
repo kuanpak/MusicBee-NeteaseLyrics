@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using Newtonsoft.Json;
 using MusicLyricApp.Api.Music;
@@ -111,32 +112,38 @@ namespace MusicBeePlugin
                     if (cover == null)
                     {
                         var results = QueryBestMatch(tags.Title, tags.Artist, tags.Album, tags.DurationSec);
-                        if (results.Count == 0)
+                        if (results.Count > 0)
                         {
-                            RecordArtworkMiss(key);
-                            return;
-                        }
-
-                        foreach (var cand in results)
-                        {
-                            byte[] pic;
-                            string via;
-                            if (cand.source == Sources.QQ)
+                            foreach (var cand in results)
                             {
-                                pic = FetchQqCoverFromSongId(cand.id);
+                                byte[] pic;
+                                string via;
+                                if (cand.source == Sources.QQ)
+                                {
+                                    pic = FetchQqCoverFromSongId(cand.id);
+                                    if (pic == null) continue;
+                                    via = "qq";
+                                }
+                                else
+                                {
+                                    pic = FetchNeteaseCoverFromSongId(cand.id);
+                                    via = "netease";
+                                }
                                 if (pic == null) continue;
-                                via = "qq";
+                                cover = pic;
+                                coverSource = via;
+                                break;
                             }
-                            else
-                            {
-                                pic = FetchNeteaseCoverFromSongId(cand.id);
-                                via = "netease";
-                            }
-                            if (pic == null) continue;
-                            cover = pic;
-                            coverSource = via;
-                            break;
                         }
+                    }
+
+                    // 3) iTunes fallback (2026-10-13 incident: 不在場 absent from both
+                    // NetEase and QQ, but iTunes carried it — the source MusicBee's own
+                    // artwork provider uses). Keyless; Matcher-gated like every tier.
+                    if (cover == null)
+                    {
+                        cover = FetchItunesCover(tags.Title, tags.Artist, tags.Album, tags.DurationSec);
+                        if (cover != null) coverSource = "itunes";
                     }
                 }
                 catch (Exception ex)
@@ -275,6 +282,84 @@ namespace MusicBeePlugin
                 Log.Warning(ex, "NetEase song/detail failed for {songId}", songId);
                 return null;
             }
+        }
+
+        private class ItunesSearchResponse
+        {
+            public int resultCount;
+            public List<ItunesResult> results;
+        }
+
+        private class ItunesResult
+        {
+            public string wrapperType;
+            public string trackName;
+            public string artistName;
+            public string collectionName;
+            public string artworkUrl100;
+            public int trackTimeMillis;
+        }
+
+        /// <summary>
+        /// iTunes cover fallback: keyless itunes.apple.com/search (HK storefront —
+        /// best Cantopop coverage). Candidates run through the same Matcher ladder;
+        /// artwork URL upscaled to 1200x1200bb per user preference. JPEG bytes or null.
+        /// </summary>
+        private static byte[] FetchItunesCover(string title, string artist, string album, int? durationSec)
+        {
+            try
+            {
+                using (var client = new WebClient())
+                {
+                    var url = "https://itunes.apple.com/search?media=music&entity=song&limit=20&country=HK&term=" +
+                              Uri.EscapeDataString((title + " " + artist).Trim());
+                    Log.Debug("iTunes artwork search: {title} / {artist}", title, artist);
+                    var body = Encoding.UTF8.GetString(client.DownloadData(url));
+                    var resp = JsonConvert.DeserializeObject<ItunesSearchResponse>(body);
+                    var tracks = (resp?.results ?? new List<ItunesResult>())
+                        .Where(r => r.wrapperType == "track")
+                        .ToList();
+                    Log.Debug("iTunes artwork search: {count} result(s)", tracks.Count);
+                    if (tracks.Count == 0) return null;
+
+                    var songs = tracks.Select(r => new SearchResultSong
+                    {
+                        name = r.trackName,
+                        id = 0,
+                        artists = SplitItunesArtists(r.artistName).Select(a => new SearchResultArtist { name = a }).ToList(),
+                        album = new SearchResultAlbum { name = r.collectionName },
+                        durationSec = r.trackTimeMillis > 0 ? r.trackTimeMillis / 1000 : (int?)null,
+                        source = Sources.NetEase
+                    }).ToList();
+
+                    var library = new TrackQuery(title, artist, album, durationSec);
+                    var best = Matcher.BestMatch(library, songs);
+                    if (best == null)
+                    {
+                        Log.Debug("iTunes artwork: no acceptable candidate for {title} / {artist}", title, artist);
+                        return null;
+                    }
+                    var art = tracks[songs.IndexOf(best)].artworkUrl100;
+                    if (string.IsNullOrEmpty(art)) return null;
+                    // Apple's URL is size-parameterized (.../100x100bb.jpg); swap to 1200x1200.
+                    var big = Regex.Replace(art, "/\\d+x\\d+bb\\.", "/1200x1200bb.");
+                    return DownloadCover(big);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "iTunes artwork search failed for {title} / {artist}", title, artist);
+                return null;
+            }
+        }
+
+        /// <summary>iTunes artist strings use "A & B" for features; split on &amp; and commas for artist-set matching.</summary>
+        private static List<string> SplitItunesArtists(string artistName)
+        {
+            if (string.IsNullOrEmpty(artistName))
+                return new List<string>();
+            return artistName.Split(new[] { " & ", "&", "; ", ";", "," }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
         }
 
         private static byte[] DownloadCover(string url)

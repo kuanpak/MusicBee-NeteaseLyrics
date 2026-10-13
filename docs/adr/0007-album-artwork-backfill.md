@@ -40,7 +40,11 @@ deployment overhead. The direct-write path has no type constraint.
 6. **Fetch**: QQ cover from `GetSong(id).Album.Pmid/Mid` →
    `y.gtimg.cn/music/photo_new/T002R800x800M000{pmid}.jpg`; NetEase from
    `api/song/detail` → `album.picUrl?param=800y800` (search's album payload is
-   slim — picId only, no URL). 800×800 ≈ 100-300 KB per embed; the original
+   slim — picId only, no URL); **iTunes fallback** (`itunes.apple.com/search`,
+   HK storefront, keyless, Matcher-gated) when the QQ+NetEase ladder serves
+   nothing, artwork at `1200x1200bb` — added 2026-10-13 after 不在場/馮允謙
+   was absent from both Chinese catalogs while iTunes carried it (282 KB
+   embed). Chinese-catalog embeds stay 800×800 ≈ 100-300 KB; original
    resolution runs multi-MB (誰許我夢: 3.4 MB at 1254×1254) and would bloat
    every track of an album with a duplicate.
 7. **Persistence**: `Library_SetArtworkEx` stages the write into MusicBee's
@@ -63,6 +67,15 @@ deployment overhead. The direct-write path has no type constraint.
 - QQ's DoSearchForQQMusicLite intermittently returns `code 2001` (login
   gating, seen live 2026-10-03); the NetEase path carries the feature alone
   when that happens — acceptable, same posture as lyrics.
+
+
+## Amendments
+
+- **2026-10-13**: tier 3 (iTunes) added after the 不在場 gap; also fixed the
+  worker's early `return` on zero QQ+NetEase candidates which previously
+  short-circuited any later tier, and replaced the supersede-guard (which
+  silently skipped every track played after a different one) with
+  synchronous tag capture in the TrackChanged callback.
 
 ## Verification trail (2026-10-03)
 
