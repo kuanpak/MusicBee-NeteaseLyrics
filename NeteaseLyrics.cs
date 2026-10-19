@@ -817,7 +817,10 @@ namespace MusicBeePlugin
                         }).ToList(),
                         album = new SearchResultAlbum
                         {
-                            name = song.Album?.Name
+                            name = song.Album?.Name,
+                            // ADR-0007 rung 1: carry the cover CDN key so artwork
+                            // needs no second GetSong round-trip (spec 2026-10-19).
+                            picMid = !string.IsNullOrEmpty(song.Album?.Pmid) ? song.Album.Pmid : song.Album?.Mid
                         },
                         durationSec = song.Interval,
                         source = Sources.QQ

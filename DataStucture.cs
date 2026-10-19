@@ -91,6 +91,7 @@ namespace MusicBeePlugin
     {
         public long id;
         public string name;
+        public string picMid; // QQ album mid/pmid — cover CDN key (ADR-0007 rung 1); NetEase leaves it null
 
         public override string ToString()
         {

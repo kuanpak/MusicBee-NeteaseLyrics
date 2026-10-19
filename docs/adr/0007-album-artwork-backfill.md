@@ -37,16 +37,19 @@ deployment overhead. The direct-write path has no type constraint.
    then `QueryBestMatch` (the full Matcher ladder, duration gate included).
    Art for the matched song's album is by definition the right cover — no
    album-level matcher is needed.
-6. **Fetch**: QQ cover from `GetSong(id).Album.Pmid/Mid` →
-   `y.gtimg.cn/music/photo_new/T002R800x800M000{pmid}.jpg`; NetEase from
-   `api/song/detail` → `album.picUrl?param=800y800` (search's album payload is
-   slim — picId only, no URL); **iTunes fallback** (`itunes.apple.com/search`,
-   HK storefront, keyless, Matcher-gated) when the QQ+NetEase ladder serves
-   nothing, artwork at `1200x1200bb` — added 2026-10-13 after 不在場/馮允謙
-   was absent from both Chinese catalogs while iTunes carried it (282 KB
-   embed). Chinese-catalog embeds stay 800×800 ≈ 100-300 KB; original
-   resolution runs multi-MB (誰許我夢: 3.4 MB at 1254×1254) and would bloat
-   every track of an album with a duplicate.
+6. **Fetch ladder** (aligned with android-music-meta-updater's field-proven spec, 2026-10-19):
+   QQ cover direct from the **album mid/pmid carried on the search result**
+   (`SearchResultAlbum.picMid` — no second API call; falls back to `GetSong` when
+   absent) → `y.gtimg.cn …T002R800x800M000{pmid}.jpg`; NetEase from
+   `api/song/detail` (requires `Cookie: appver=1.5.0.75771;` — HTML error page
+   without it; honors both `album.picUrl` and `al.picUrl` payload shapes) →
+   `picUrl?param=800y800`; cross-source same-song alternates via the Matcher's
+   same-song pool (free); **iTunes** (`itunes.apple.com/search`, HK storefront,
+   keyless, Matcher-gated incl. duration Δ≤5s) when the Chinese catalogs serve
+   nothing, artwork at `1200x1200bb`. Any embed still >2 MB after URL caps is
+   **downsampled to ~1000 px JPEG q88** (GDI+, no new dependency) — downsample,
+   never reject. Attribution line per embed:
+   `album picture found [source=QQ|NETEASE|ITUNES bytes=N resized=bool]`.
 7. **Persistence**: `Library_SetArtworkEx` stages the write into MusicBee's
    library; `Library_CommitTagsToFile` forces the flush (MusicBee defers
    physical writes while the track plays — an early restart can drop them,
@@ -76,6 +79,17 @@ deployment overhead. The direct-write path has no type constraint.
   short-circuited any later tier, and replaced the supersede-guard (which
   silently skipped every track played after a different one) with
   synchronous tag capture in the TrackChanged callback.
+- **2026-10-19**: ladder aligned to the android-music-meta-updater spec
+  (`.album-art-ladder.md`): `SearchResultAlbum.picMid` carries the QQ cover key
+  through the search mapping (rung 1, no second call); NetEase song/detail
+  sends the mandatory `appver` cookie and accepts the `al` payload shape;
+  >2 MB embeds are downsampled to ~1000 px JPEG q88 via GDI+ (TagLib#
+  deliberately not adopted — `Library_SetArtworkEx` already writes APIC,
+  zero new dependencies); attribution log line adopted
+  (`album picture found [source=… bytes=… resized=…]`). Verified live:
+  GLORIA (NetEase rung, 1,066,541-byte APIC on disk) and crash-adams
+  California Girl (72,564 bytes). QQ rung code-verified only — QQ search
+  was 2001-gated the whole session (95 rejections).
 
 ## Verification trail (2026-10-03)
 

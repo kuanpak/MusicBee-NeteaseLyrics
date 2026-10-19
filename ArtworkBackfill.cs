@@ -96,9 +96,10 @@ namespace MusicBeePlugin
 
                 byte[] cover = null;
                 string coverSource = null;
+                bool resized = false;
                 try
                 {
-                    // 1) Custom10 netease= pin bypasses search (same contract as lyrics)
+                    // Rung 1a) Custom10 netease= pin bypasses search (same contract as lyrics)
                     var pin = TryParseNeteaseURL(
                         _mbApiInterface.Library_GetFileTag(sourceFileUrl, MetaDataType.Custom10)
                         ?? _mbApiInterface.NowPlaying_GetFileTag(MetaDataType.Custom10));
@@ -108,42 +109,66 @@ namespace MusicBeePlugin
                         if (cover != null) coverSource = "netease-pin";
                     }
 
-                    // 2) Matcher ladder over the same combined NetEase+QQ search
+                    // Rungs 1b+2+3) Matcher ladder over the combined NetEase+QQ search:
+                    // QQ candidates resolve their cover straight from the album mid the
+                    // search already carried (rung 1 — no second API call); NetEase
+                    // candidates go through song/detail (rung 2). The same-song pool
+                    // from QueryBestMatch gives rung 3 (cross-source) for free.
                     if (cover == null)
                     {
                         var results = QueryBestMatch(tags.Title, tags.Artist, tags.Album, tags.DurationSec);
-                        if (results.Count > 0)
+                        foreach (var cand in results)
                         {
-                            foreach (var cand in results)
+                            byte[] pic;
+                            string via;
+                            if (cand.source == Sources.QQ)
                             {
-                                byte[] pic;
-                                string via;
-                                if (cand.source == Sources.QQ)
+                                // Rung 1: mid rode along with the search result
+                                var mid = cand.album != null ? cand.album.picMid : null;
+                                if (string.IsNullOrEmpty(mid))
                                 {
+                                    // older shape / mid stripped: recover via GetSong (one call)
                                     pic = FetchQqCoverFromSongId(cand.id);
-                                    if (pic == null) continue;
-                                    via = "qq";
                                 }
                                 else
                                 {
-                                    pic = FetchNeteaseCoverFromSongId(cand.id);
-                                    via = "netease";
+                                    pic = DownloadCover(QqCoverBaseUrl + mid + ".jpg");
                                 }
                                 if (pic == null) continue;
-                                cover = pic;
-                                coverSource = via;
-                                break;
+                                via = "qq";
                             }
+                            else
+                            {
+                                pic = FetchNeteaseCoverFromSongId(cand.id);
+                                if (pic == null) continue;
+                                via = "netease";
+                            }
+                            cover = pic;
+                            coverSource = via;
+                            break;
                         }
                     }
 
-                    // 3) iTunes fallback (2026-10-13 incident: 不在場 absent from both
+                    // Rung 4) iTunes fallback (2026-10-13 incident: 不在場 absent from both
                     // NetEase and QQ, but iTunes carried it — the source MusicBee's own
-                    // artwork provider uses). Keyless; Matcher-gated like every tier.
+                    // artwork provider uses). Keyless; Matcher-gated (duration Δ≤5s when
+                    // known — wrong art is worse than no art).
                     if (cover == null)
                     {
                         cover = FetchItunesCover(tags.Title, tags.Artist, tags.Album, tags.DurationSec);
                         if (cover != null) coverSource = "itunes";
+                    }
+
+                    // Embed-size guard: URL caps cover most cases, but originals can
+                    // still exceed 2 MB (spec: downsample, don't reject) — 1000px JPEG q88.
+                    if (cover != null && cover.Length > 2 * 1024 * 1024)
+                    {
+                        var small = DownsampleCover(cover, 1000, 88);
+                        if (small != null)
+                        {
+                            cover = small;
+                            resized = true;
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -161,8 +186,9 @@ namespace MusicBeePlugin
 
                 if (_mbApiInterface.Library_SetArtworkEx(sourceFileUrl, 0, cover))
                 {
-                    Log.Information("Artwork embedded ({source}, {bytes} bytes) for {file}",
-                        coverSource, cover.Length, sourceFileUrl);
+                    // Field-proven attribution line (spec 2026-10-19)
+                    Log.Information("album picture found [source={source} bytes={bytes} resized={resized}] embedded for {file}",
+                        coverSource.ToUpperInvariant(), cover.Length, resized, sourceFileUrl);
                     // Force the physical flush; MusicBee otherwise stages the write
                     // and can drop it on restart. Safe no-op when already committed.
                     try { _mbApiInterface.Library_CommitTagsToFile(sourceFileUrl); } catch { }
@@ -257,7 +283,12 @@ namespace MusicBeePlugin
 
         /// <summary>
         /// NetEase album picUrl: the search endpoint's album payload is slim (picId only),
-        /// so resolve through song/detail (one extra GET). Returns raw JPEG bytes or null.
+        /// so resolve through song/detail (one extra GET). The endpoint requires the
+        /// appver cookie — without it, it serves an HTML error page instead of JSON
+        /// (field-proven in android-music-meta-updater, spec 2026-10-19); this repo's
+        /// earlier probes worked because WebClient tolerates the error body. Both
+        /// payload shapes are honored: songs[].album.picUrl (web) and songs[].al.picUrl.
+        /// Returns raw JPEG bytes or null.
         /// </summary>
         private static byte[] FetchNeteaseCoverFromSongId(long songId)
         {
@@ -266,14 +297,17 @@ namespace MusicBeePlugin
                 using (var client = new WebClient())
                 {
                     client.Headers.Add(HttpRequestHeader.Referer, "http://music.163.com/");
+                    client.Headers.Add(HttpRequestHeader.Cookie, "appver=1.5.0.75771;");
                     var json = Encoding.UTF8.GetString(client.DownloadData(
                         "http://music.163.com/api/song/detail?os=pc&ids=[" + songId + "]"));
                     var detail = JsonConvert.DeserializeObject<NeteaseSongDetailResponse>(json);
-                    var picUrl = detail?.songs?[0]?.album?.picUrl;
+                    var song0 = detail?.songs != null && detail.songs.Count > 0 ? detail.songs[0] : null;
+                    var picUrl = song0?.album?.picUrl ?? song0?.al?.picUrl;
                     if (string.IsNullOrEmpty(picUrl)) return null;
                     // Embed-size cap: original covers run multi-MB (誰許我夢: 3.4 MB
                     // at 1254x1254); 800y800 (~300 KB) matches the QQ path and typical
-                    // MusicBee embed sizes.
+                    // MusicBee embed sizes. Anything still >2 MB after download is
+                    // downsampled by the worker (spec: downsample, don't reject).
                     return DownloadCover(picUrl + "?param=800y800");
                 }
             }
@@ -394,12 +428,53 @@ namespace MusicBeePlugin
 
         private class NeteaseSongDetailSong
         {
-            public NeteaseSongDetailAlbum album;
+            public NeteaseSongDetailAlbum album; // web payload shape
+            public NeteaseSongDetailAlbum al;    // app payload shape (android-music-meta-updater spec)
         }
 
         private class NeteaseSongDetailAlbum
         {
             public string picUrl;
+        }
+
+        /// <summary>
+        /// Downsampler for oversized embeds (spec 2026-10-19: >2 MB → ~1000px JPEG q88;
+        /// real case 可惜不是你 2.69 MB → 85 KB). Uses GDI+ (System.Drawing is already
+        /// referenced by the plugin — no new dependency). Returns null on any failure,
+        /// in which case the caller keeps the original bytes rather than losing the art.
+        /// </summary>
+        private static byte[] DownsampleCover(byte[] jpeg, int maxEdge, int quality)
+        {
+            try
+            {
+                using (var msIn = new System.IO.MemoryStream(jpeg))
+                using (var img = System.Drawing.Image.FromStream(msIn))
+                {
+                    int w = img.Width, h = img.Height;
+                    if (w > maxEdge || h > maxEdge)
+                    {
+                        double scale = Math.Min((double)maxEdge / w, (double)maxEdge / h);
+                        w = Math.Max(1, (int)Math.Round(w * scale));
+                        h = Math.Max(1, (int)Math.Round(h * scale));
+                    }
+                    var codec = System.Drawing.Imaging.ImageCodecInfo.GetImageEncoders()
+                        .First(c => c.MimeType == "image/jpeg");
+                    var eps = new System.Drawing.Imaging.EncoderParameters(1);
+                    eps.Param[0] = new System.Drawing.Imaging.EncoderParameter(
+                        System.Drawing.Imaging.Encoder.Quality, (long)quality);
+                    using (var bmp = new System.Drawing.Bitmap(img, w, h))
+                    using (var msOut = new System.IO.MemoryStream())
+                    {
+                        bmp.Save(msOut, codec, eps);
+                        return msOut.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Cover downsample failed — keeping original bytes");
+                return null;
+            }
         }
     }
 }
