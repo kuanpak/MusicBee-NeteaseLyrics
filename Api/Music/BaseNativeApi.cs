@@ -37,16 +37,8 @@ namespace MusicLyricApp.Api.Music
             string result;
             using (var wc = new WebClient())
             {
-                var cookie = _cookieFunc.Invoke();
-                if (string.IsNullOrWhiteSpace(cookie))
-                {
-                    cookie = DefaultCookie;
-                }
-                
+                ConfigureHeaders(wc);
                 wc.Headers.Add(HttpRequestHeader.ContentType, "application/x-www-form-urlencoded");
-                wc.Headers.Add(HttpRequestHeader.Referer, HttpRefer());
-                wc.Headers.Add(HttpRequestHeader.UserAgent, Useragent);
-                wc.Headers.Add(HttpRequestHeader.Cookie, cookie);
 
                 var request = new NameValueCollection();
                 foreach (var keyPair in @paramDict)
@@ -60,27 +52,51 @@ namespace MusicLyricApp.Api.Music
 
             return result;
         }
-        
+
         protected string SendJsonPost(string url, Dictionary<string, object> paramDict)
         {
             using (var wc = new WebClient())
             {
-                var cookie = _cookieFunc.Invoke();
-                if (string.IsNullOrWhiteSpace(cookie))
-                {
-                    cookie = DefaultCookie;
-                }
-                
+                ConfigureHeaders(wc);
                 wc.Encoding = Encoding.UTF8;
                 wc.Headers.Add(HttpRequestHeader.ContentType, "application/json");
-                wc.Headers.Add(HttpRequestHeader.Referer, HttpRefer());
-                wc.Headers.Add(HttpRequestHeader.UserAgent, Useragent);
-                wc.Headers.Add(HttpRequestHeader.Cookie, cookie);
 
                 Log.Debug("QQ SendJsonPost: {url}, params: {paramDict}", url, paramDict.ToJson());
 
                 return wc.UploadString(url, paramDict.ToJson());
             }
+        }
+
+        /// <summary>
+        /// GET with the shared header/cookie plumbing. Response is decoded as UTF-8
+        /// explicitly (WebClient.DownloadString falls back to Latin-1 when the
+        /// response carries no charset).
+        /// </summary>
+        protected string SendGet(string url)
+        {
+            using (var wc = new WebClient())
+            {
+                ConfigureHeaders(wc);
+                wc.Encoding = Encoding.UTF8;
+
+                Log.Debug("QQ SendGet: {url}", url);
+
+                return wc.DownloadString(url);
+            }
+        }
+
+        /// <summary>Referer/UA/cookie headers shared by every send method.</summary>
+        private void ConfigureHeaders(WebClient wc)
+        {
+            var cookie = _cookieFunc.Invoke();
+            if (string.IsNullOrWhiteSpace(cookie))
+            {
+                cookie = DefaultCookie;
+            }
+
+            wc.Headers.Add(HttpRequestHeader.Referer, HttpRefer());
+            wc.Headers.Add(HttpRequestHeader.UserAgent, Useragent);
+            wc.Headers.Add(HttpRequestHeader.Cookie, cookie);
         }
     }
 }

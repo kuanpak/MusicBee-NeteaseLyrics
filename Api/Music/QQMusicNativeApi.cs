@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml;
 using MusicBeePlugin.Models;
+using Serilog;
 using MusicLyricApp.Utils;
 
 namespace MusicLyricApp.Api.Music
@@ -24,13 +25,65 @@ namespace MusicLyricApp.Api.Music
         }
 
         /// <summary>
-        /// search song by keyword.
-        /// DoSearchForQQMusicDesktop was gated behind a login wall for non-browser network
-        /// stacks (req_1.code 2001, empty list) on 2026-08-28; the Lite variant with the
-        /// qqmusiclight comm block still serves anonymous requests. Response songs live at
-        /// data.body.item_song[] instead of data.body.song.list[].
+        /// search song by keyword. Primary: legacy Soso client_search_cp (deterministic,
+        /// anonymous). Fallback: musicu.fcg DoSearchForQQMusicLite (item_song[]) when cp
+        /// fails transport, returns nonzero code, or serves an empty list — the Lite
+        /// method is minute-window risk-control gated (inner code 2001) since 2026-10,
+        /// so it only helps inside its open windows. See docs/qq-search-gating-2026-11-08.md.
         /// </summary>
-        public QQMusicBean.MusicFcgApiResult Search(string keyword)
+        public QQMusicBean.Song[] Search(string keyword)
+        {
+            var cpSongs = SearchClientSearchCp(keyword);
+            if (cpSongs.Length > 0)
+            {
+                return cpSongs;
+            }
+
+            Log.Debug("QQ cp search empty, falling back to musicu.fcg Lite for {keyword}", keyword);
+            return SearchMusicuLite(keyword);
+        }
+
+        /// <summary>
+        /// GET c.y.qq.com/soso/fcgi-bin/client_search_cp — the pre-musicu search CGI.
+        /// Never send new_json=1 (silent empty-result regression, Rain120 #113).
+        /// </summary>
+        private QQMusicBean.Song[] SearchClientSearchCp(string keyword)
+        {
+            const int numPerPage = 20;
+
+            var query = Uri.EscapeDataString(keyword);
+            var url = "https://c.y.qq.com/soso/fcgi-bin/client_search_cp"
+                      + "?format=json&outCharset=utf-8&ct=24&qqmusic_ver=1298"
+                      + "&remoteplace=txt.yqq.song&t=0&aggr=1&cr=1&lossless=0&flag_qc=0"
+                      + "&platform=yqq.json&g_tk=5381&loginUin=0&hostUin=0"
+                      + "&inCharset=utf8&notice=0&needNewCode=0"
+                      + "&p=1&n=" + numPerPage + "&w=" + query;
+
+            QQMusicBean.ClientSearchCpResult resp;
+            try
+            {
+                resp = SendGet(url).ToEntity<QQMusicBean.ClientSearchCpResult>();
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "QQ cp search request failed for {keyword}", keyword);
+                return new QQMusicBean.Song[0];
+            }
+
+            if (resp?.Code != 0)
+            {
+                Log.Warning("QQ cp search returned code {code} for {keyword}", resp?.Code, keyword);
+                return new QQMusicBean.Song[0];
+            }
+
+            return resp.ToSongs();
+        }
+
+        /// <summary>
+        /// musicu.fcg DoSearchForQQMusicLite — the 2026-08-28..2026-11-08 primary.
+        /// Response songs live at req_1.data.body.item_song[].
+        /// </summary>
+        private QQMusicBean.Song[] SearchMusicuLite(string keyword)
         {
             var data = new Dictionary<string, object>
                 {
@@ -61,9 +114,19 @@ namespace MusicLyricApp.Api.Music
                     }
                 };
 
-            var resp = SendJsonPost("https://u.y.qq.com/cgi-bin/musicu.fcg", data);
+            var resp = SendJsonPost("https://u.y.qq.com/cgi-bin/musicu.fcg", data)
+                .ToEntity<QQMusicBean.MusicFcgApiResult>();
 
-            return resp.ToEntity<QQMusicBean.MusicFcgApiResult>();
+
+            if (resp?.Req_1 != null && resp.Req_1.Code != 0)
+            {
+                Log.Debug("QQ musicu Lite fallback inner code {code} for {keyword}",
+                    resp.Req_1.Code, keyword);
+            }
+
+            return (resp?.Req_1?.Code == 0 && resp.Req_1.Data?.Body?.Item_song != null)
+                ? resp.Req_1.Data.Body.Item_song
+                : new QQMusicBean.Song[0];
         }
 
         public QQMusicBean.AlbumResult GetAlbum(string albumMid)

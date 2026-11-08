@@ -216,6 +216,85 @@ namespace MusicBeePlugin.Models
         }
 
         /// <summary>
+        /// Legacy Soso search (GET c.y.qq.com/soso/fcgi-bin/client_search_cp) result.
+        /// Primary QQ song search since 2026-11-08: musicu.fcg DoSearchForQQMusicLite
+        /// is risk-control gated (inner code 2001, 82-92% failure since 2026-10-13)
+        /// while this endpoint serves anonymous requests deterministically.
+        /// See docs/qq-search-gating-2026-11-08.md.
+        /// </summary>
+        public class ClientSearchCpResult
+        {
+            public long Code { get; set; }
+
+            public CpData Data { get; set; }
+
+            public class CpData
+            {
+                public CpSong Song { get; set; }
+            }
+
+            public class CpSong
+            {
+                public long Curpage { get; set; }
+
+                public long Totalnum { get; set; }
+
+                public CpSongItem[] List { get; set; }
+            }
+
+            public class CpSongItem
+            {
+                public long Albumid { get; set; }
+
+                public string Albummid { get; set; }
+
+                public string Albumname { get; set; }
+
+                public int Interval { get; set; }
+
+                public long Songid { get; set; }
+
+                public string Songmid { get; set; }
+
+                public string Songname { get; set; }
+
+                public Singer[] Singer { get; set; }
+            }
+
+            /// <summary>
+            /// Maps cp items into the unified <see cref="Song"/> DTO consumed by Query/Matcher/artwork.
+            /// cp has no separate title/name distinction: Title = Songname.
+            /// </summary>
+            public Song[] ToSongs()
+            {
+                var list = Data?.Song?.List;
+                if (list == null || list.Length == 0) return new Song[0];
+
+                var songs = new Song[list.Length];
+                for (var i = 0; i < list.Length; i++)
+                {
+                    var item = list[i];
+                    songs[i] = new Song
+                    {
+                        Id = item.Songid.ToString(),
+                        Mid = item.Songmid,
+                        Name = item.Songname,
+                        Title = item.Songname,
+                        Interval = item.Interval,
+                        Singer = item.Singer,
+                        Album = new Song.SongAlbum
+                        {
+                            Id = item.Albumid,
+                            Mid = item.Albummid,
+                            Name = item.Albumname
+                        }
+                    };
+                }
+                return songs;
+            }
+        }
+
+        /// <summary>
         /// 专辑查询接口返回结果
         /// </summary>
         public class AlbumResult

@@ -785,16 +785,12 @@ namespace MusicBeePlugin
         {
             SearchResult result = null;
 
-            // Query QQ Music API (DoSearchForQQMusicLite: songs at req_1.data.body.item_song[])
+            // Query QQ Music API (primary client_search_cp, fallback musicu Lite; unified Song[])
             QQMusicNativeApi qqApi = new QQMusicNativeApi(() => "");
-            var qqresult = qqApi.Search(s);
-            var qqSongs = (qqresult?.Req_1?.Code == 0 && qqresult.Req_1.Data?.Body?.Item_song != null)
-                ? qqresult.Req_1.Data.Body.Item_song
-                : new QQMusicBean.Song[0];
+            var qqSongs = qqApi.Search(s);
             if (qqSongs.Length == 0)
             {
-                Log.Warning("QQ search returned no songs. OuterCode={outerCode} InnerCode={innerCode}",
-                    qqresult?.Code, qqresult?.Req_1?.Code);
+                Log.Warning("QQ search returned no songs (cp + musicu Lite both empty) for {query}", s);
             }
             else
             {
