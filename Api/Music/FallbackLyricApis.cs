@@ -326,7 +326,7 @@ namespace MusicLyricApp.Api.Music
                 var ms = (int)Math.Round(sec * 1000);
                 sb.Append('[').Append((ms / 60000).ToString("00")).Append(':')
                   .Append(((ms % 60000) / 1000).ToString("00")).Append('.')
-                  .Append((ms % 1000).ToString("00")).Append(']')
+                  .Append(((ms % 1000) / 10).ToString("00")).Append(']')
                   .Append(line.lineLyric ?? "").Append('\n');
             }
             return sb.Length == 0 ? null : sb.ToString();
