@@ -360,6 +360,14 @@ namespace MusicBeePlugin
                     var res = RequestLyric(cand.id, cand);
                     if (res?.lrc?.lyric == null) continue; // fetch failure; try next candidate
 
+                    if (IsCreditsOnlyBody(res.lrc.lyric))
+                    {
+                        // Credits-only stub (NetEase "[00:00.00-1] 作曲 : X" style): no real
+                        // content — treat as empty so the fallback tier can still fire.
+                        Log.Debug("Lyric body for {id} is credits-only; skipping.", cand.id);
+                        continue;
+                    }
+
                     if (IsSynced(res))
                     {
                         if (lyricResult == null || IsBetterBody(res, lyricResult))
@@ -381,7 +389,6 @@ namespace MusicBeePlugin
 
                 if (lyricResult != null)
                 {
-                    lyricResult = lyricResult;
                     song = chosen;
                     if (string.IsNullOrEmpty(lyricResult.tlyric?.lyric))
                         Log.Information("Lyric body selected: {id} ({source}, synced, no translation found among candidates).", song.id, song.source);
@@ -762,6 +769,76 @@ namespace MusicBeePlugin
                     .Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
         }
 
+
+        /// <summary>
+        /// True when a timestamped LRC body carries no real content: every line is
+        /// credit metadata (作词/作曲/编曲…, the NetEase "[00:00.00-1] 作曲 : X" stub),
+        /// or a bare time tag. Such a body renders as a near-empty panel in MusicBee
+        /// and must be treated as empty so the ADR-0006 fallback tier still fires
+        /// (2026-11-08 incident: 附属蓝图 Kudos Lam — NetEase served only credits).
+        /// Keyword match is prefix + "词"|"曲"|"：" style tokens so real lines starting
+        /// with 曲/词 characters (曲折…, 词穷…) are not misclassified.
+        /// </summary>
+        public static bool IsCreditsOnlyBody(string lyric)
+        {
+            if (string.IsNullOrWhiteSpace(lyric)) return false;
+
+            var sawTimestampedLine = false;
+            foreach (var rawLine in lyric.Split('\n'))
+            {
+                var line = rawLine.Trim();
+                if (line.Length == 0) continue;
+
+                // strip leading [mm:ss.xx] (or [mm:ss.xx-1]) tags — possibly several
+                var content = line;
+                while (content.StartsWith("["))
+                {
+                    var close = content.IndexOf(']');
+                    if (close < 0) break;
+                    var tag = content.Substring(1, close - 1);
+                    // a time tag: digits, ':', '.', '-', and no letters/CJK
+                    var isTimeTag = tag.Length > 0 && tag.IndexOfAny(new[] { ':', '.', '-' }) >= 0
+                                    && !tag.Any(char.IsLetter);
+                    if (!isTimeTag) break;
+                    content = content.Substring(close + 1).TrimStart();
+                    sawTimestampedLine = true;
+                }
+                if (content.Length == 0) continue; // bare tag line: no content
+
+                if (!IsCreditLine(content))
+                    return false; // found real content -> not credits-only
+            }
+
+            // A synced body whose only content is credit metadata (or nothing at
+            // all): contentless. Plain unsynced text (no time tags) is NOT judged
+            // here — the unsynced floor owns it.
+            return sawTimestampedLine;
+        }
+
+        private static readonly string[] CreditKeywords =
+        {
+            "作词", "作詞", "作曲", "编曲", "編曲", "监制", "監製", "制作人", "製作人",
+            "制作人", "和声", "和聲", "录音", "錄音", "混音", "母带", "母帶", "发行", "發行",
+            "出品", "歌词", "歌詞", "翻译", "翻譯", "OP :", "OP:", "SP :", "SP:",
+            "Vocals", "Guitar", "Bass", "Drums", "Keys", "Producer", "Arranged",
+            "Composed", "Lyrics", "Mixed", "Mastered", "Written"
+        };
+
+        private static bool IsCreditLine(string content)
+        {
+            foreach (var kw in CreditKeywords)
+            {
+                if (content.StartsWith(kw)) return true;
+                // "作曲 : X" / "作词:X" / " 作曲：X" — separator before keyword with leading space only
+                var idx = content.IndexOf(kw);
+                if (idx > 0 && idx <= 4)
+                {
+                    var prefix = content.Substring(0, idx);
+                    if (prefix.Trim().Length == 0) return true;
+                }
+            }
+            return false;
+        }
         /// <summary>
         /// Post-process a fallback body per ADR-0004 mapping: TC conversion when
         /// configured; unsynced bodies are returned as plain text (MusicBee renders
