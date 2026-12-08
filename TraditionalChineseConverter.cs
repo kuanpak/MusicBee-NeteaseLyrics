@@ -29,6 +29,8 @@ namespace MusicBeePlugin
             new KeyValuePair<string, string>("箇", "個"),
             new KeyValuePair<string, string>("麪", "麵"),
             new KeyValuePair<string, string>("爲", "為"),
+            // 湿 -> 溼 in the library (archaic variant); standard traditional form is 濕
+            new KeyValuePair<string, string>("溼", "濕"),
         };
 
         public static string Convert(string text)
