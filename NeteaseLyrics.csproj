@@ -88,6 +88,7 @@
     <Compile Include="Api\Music\BaseNativeApi.cs" />
     <Compile Include="Api\Music\FallbackLyricApis.cs" />
     <Compile Include="Api\Music\QQMusicNativeApi.cs" />
+    <Compile Include="Api\Music\QqZzcSign.cs" />
     <Compile Include="DataStucture.cs" />
     <Compile Include="F23.StringSimilarity\Cosine.cs" />
     <Compile Include="F23.StringSimilarity\Damerau.cs" />

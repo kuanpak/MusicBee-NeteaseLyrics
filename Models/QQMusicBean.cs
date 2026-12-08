@@ -216,81 +216,54 @@ namespace MusicBeePlugin.Models
         }
 
         /// <summary>
-        /// Legacy Soso search (GET c.y.qq.com/soso/fcgi-bin/client_search_cp) result.
-        /// Primary QQ song search since 2026-11-08: musicu.fcg DoSearchForQQMusicLite
-        /// is risk-control gated (inner code 2001, 82-92% failure since 2026-10-13)
-        /// while this endpoint serves anonymous requests deterministically.
+        /// zzc-signed search (POST u.y.qq.com/cgi-bin/musics.fcg?sign=…) result. The signed
+        /// channel mirrors the request key: songs live under
+        /// "music.search.SearchCgiService".data.body.song.list[] and use the same nested
+        /// album/singer shape as the musicu family (album.{id,mid,pmid,name}).
+        /// Primary QQ song search since 2026-12-08 (client_search_cp returns HTTP 500).
         /// See docs/qq-search-gating-2026-11-08.md.
         /// </summary>
-        public class ClientSearchCpResult
+        public class SignedSearchResult
         {
+            public const string RequestKey = "music.search.SearchCgiService";
+
             public long Code { get; set; }
 
-            public CpData Data { get; set; }
+            [Newtonsoft.Json.JsonProperty(RequestKey)]
+            public SearchModule Module { get; set; }
 
-            public class CpData
+            public class SearchModule
             {
-                public CpSong Song { get; set; }
+                public long Code { get; set; }
+
+                public ModuleData Data { get; set; }
             }
 
-            public class CpSong
+            public class ModuleData
             {
-                public long Curpage { get; set; }
-
-                public long Totalnum { get; set; }
-
-                public CpSongItem[] List { get; set; }
+                public ModuleDataBody Body { get; set; }
             }
 
-            public class CpSongItem
+            public class ModuleDataBody
             {
-                public long Albumid { get; set; }
+                public ModuleSongList Song { get; set; }
+            }
 
-                public string Albummid { get; set; }
-
-                public string Albumname { get; set; }
-
-                public int Interval { get; set; }
-
-                public long Songid { get; set; }
-
-                public string Songmid { get; set; }
-
-                public string Songname { get; set; }
-
-                public Singer[] Singer { get; set; }
+            public class ModuleSongList
+            {
+                public Song[] List { get; set; }
             }
 
             /// <summary>
-            /// Maps cp items into the unified <see cref="Song"/> DTO consumed by Query/Matcher/artwork.
-            /// cp has no separate title/name distinction: Title = Songname.
+            /// Null-safe: returns empty when the inner code is nonzero (2001 = risk control)
+            /// or the list is absent.
             /// </summary>
             public Song[] ToSongs()
             {
-                var list = Data?.Song?.List;
-                if (list == null || list.Length == 0) return new Song[0];
+                if (Module?.Code != 0) return new Song[0];
 
-                var songs = new Song[list.Length];
-                for (var i = 0; i < list.Length; i++)
-                {
-                    var item = list[i];
-                    songs[i] = new Song
-                    {
-                        Id = item.Songid.ToString(),
-                        Mid = item.Songmid,
-                        Name = item.Songname,
-                        Title = item.Songname,
-                        Interval = item.Interval,
-                        Singer = item.Singer,
-                        Album = new Song.SongAlbum
-                        {
-                            Id = item.Albumid,
-                            Mid = item.Albummid,
-                            Name = item.Albumname
-                        }
-                    };
-                }
-                return songs;
+                var list = Module.Data?.Body?.Song?.List;
+                return list ?? new Song[0];
             }
         }
 

@@ -68,20 +68,20 @@ namespace MusicLyricApp.Api.Music
         }
 
         /// <summary>
-        /// GET with the shared header/cookie plumbing. Response is decoded as UTF-8
-        /// explicitly (WebClient.DownloadString falls back to Latin-1 when the
-        /// response carries no charset).
+        /// POST an already-serialized JSON body. For signed requests the signature covers
+        /// the exact bytes, so callers serialize once, sign, and pass that same string here.
         /// </summary>
-        protected string SendGet(string url)
+        protected string SendJsonBodyPost(string url, string body)
         {
             using (var wc = new WebClient())
             {
                 ConfigureHeaders(wc);
                 wc.Encoding = Encoding.UTF8;
+                wc.Headers.Add(HttpRequestHeader.ContentType, "application/json");
 
-                Log.Debug("QQ SendGet: {url}", url);
+                Log.Debug("QQ SendJsonBodyPost: {url}, body: {body}", url, body);
 
-                return wc.DownloadString(url);
+                return wc.UploadString(url, body);
             }
         }
 

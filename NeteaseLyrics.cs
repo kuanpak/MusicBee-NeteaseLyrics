@@ -862,12 +862,12 @@ namespace MusicBeePlugin
         {
             SearchResult result = null;
 
-            // Query QQ Music API (primary client_search_cp, fallback musicu Lite; unified Song[])
+            // Query QQ Music API (primary signed musics.fcg, fallback musicu Lite; unified Song[])
             QQMusicNativeApi qqApi = new QQMusicNativeApi(() => "");
             var qqSongs = qqApi.Search(s);
             if (qqSongs.Length == 0)
             {
-                Log.Warning("QQ search returned no songs (cp + musicu Lite both empty) for {query}", s);
+                Log.Warning("QQ search returned no songs (signed + musicu Lite both empty) for {query}", s);
             }
             else
             {
